@@ -4094,6 +4094,70 @@
         background: #ef4444;
         box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
       }
+      /* Compact Quick-Section Navigation Pill Bar */
+      .qnav-pills {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #f3f7f4;
+        border: 1px solid #d9e5dc;
+        flex: none;
+      }
+      [data-theme='dark'] .qnav-pills {
+        background: rgba(30, 41, 59, 0.9);
+        border-color: var(--line);
+      }
+      .qnav-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 32px;
+        height: 30px;
+        padding: 0;
+        min-height: 0;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--qc, var(--acc));
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      }
+      .qnav-btn svg {
+        width: 17px;
+        height: 17px;
+        display: block;
+      }
+      .qnav-btn:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--qc, var(--acc)) 12%, transparent);
+        border-color: color-mix(in srgb, var(--qc, var(--acc)) 22%, transparent);
+      }
+      .qnav-btn.is-act {
+        background: color-mix(in srgb, var(--qc, var(--acc)) 16%, #eaf0fa);
+        border-color: color-mix(in srgb, var(--qc, var(--acc)) 36%, transparent);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      }
+      [data-theme='dark'] .qnav-btn.is-act {
+        background: color-mix(in srgb, var(--qc, var(--acc)) 26%, transparent);
+        border-color: color-mix(in srgb, var(--qc, var(--acc)) 50%, transparent);
+      }
+      @media (max-width: 640px) {
+        .hdr-top {
+          flex-wrap: wrap;
+          gap: 6px 8px;
+        }
+        .qnav-pills {
+          order: 3;
+          width: 100%;
+          justify-content: space-around;
+          padding: 3px 6px;
+        }
+        .qnav-btn {
+          flex: 1;
+          max-width: 56px;
+          height: 32px;
+        }
+      }
       /* HV Clean Visual Mnemonic Card (shown ONLY after checking answers) */
       .hv-mnem-card {
         margin-bottom: 14px;
@@ -4267,6 +4331,23 @@
     <header>
       <div class="hdr-top">
         <span class="brand"><span class="brand-mark">B2</span><span class="brand-text">مدرب telc B2</span></span>
+        <div class="qnav-pills" id="qnav-pills" role="navigation" aria-label="تنقل سريع بين الأقسام">
+          <button type="button" class="qnav-btn" style="--qc:#2d6a4f;" data-a="qnav" data-sec="LV" title="Leseverstehen — القراءة (LV)" aria-label="Leseverstehen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </button>
+          <button type="button" class="qnav-btn" style="--qc:#7f5539;" data-a="qnav" data-sec="SB" title="Sprachbausteine — القواعد (SB)" aria-label="Sprachbausteine">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/></svg>
+          </button>
+          <button type="button" class="qnav-btn" style="--qc:#3b5998;" data-a="qnav" data-sec="HV" title="Hörverstehen — الاستماع (HV)" aria-label="Hörverstehen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          </button>
+          <button type="button" class="qnav-btn" style="--qc:#7c4a2d;" data-a="qnav" data-sec="SCHR" title="Schreiben / مفرداتي — الكتابة والمفردات" aria-label="Schreiben">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <button type="button" class="qnav-btn" style="--qc:#6c4a8a;" data-a="qnav" data-sec="SP" title="Sprechen — المحادثة" aria-label="Sprechen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+          </button>
+        </div>
         <button type="button" id="sync-badge" class="sync-badge is-off" data-a="syncNow" title="حالة المزامنة السحابية — اضغط للمزامنة اليدوية"><span class="sync-dot" aria-hidden="true"></span><span class="sync-lbl">أوفلاين</span></button>
         <nav class="row tight scrollx" id="nav" aria-label="التنقل الرئيسي"></nav>
       </div>
@@ -32167,6 +32248,32 @@ ${rules}
             ? examView()
             : `<div class="page${view === 'bank' || view === 'speaking' ? ' is-wide' + (view === 'speaking' && spSidebarCollapsed ? ' sp-collapsed' : '') : ''}">${{ bank: bankView, log: logView, daily: dailyView, speaking: speakingView, vocab: vocabView, audit: auditView, add: addView }[view]()}</div>`;
         const pf = $('top-prog-fill');
+        const qnavActive =
+          view === 'speaking'
+            ? 'SP'
+            : view === 'vocab'
+              ? 'SCHR'
+              : view === 'exam' && cur && get(cur)
+                ? get(cur).x.part.startsWith('LV')
+                  ? 'LV'
+                  : get(cur).x.part.startsWith('SB')
+                    ? 'SB'
+                    : get(cur).x.part.startsWith('HV')
+                      ? 'HV'
+                      : ''
+                : view === 'bank'
+                  ? filt.startsWith('LV')
+                    ? 'LV'
+                    : filt.startsWith('SB')
+                      ? 'SB'
+                      : filt.startsWith('HV')
+                        ? 'HV'
+                        : ''
+                  : '';
+        document.querySelectorAll('#qnav-pills [data-sec]').forEach((btn) => {
+          btn.classList.toggle('is-act', btn.dataset.sec === qnavActive);
+          btn.setAttribute('aria-pressed', btn.dataset.sec === qnavActive ? 'true' : 'false');
+        });
         if (pf) {
           let pct = 0;
           if (view === 'speaking') {
@@ -32765,6 +32872,30 @@ ${rules}
         },
         syncNow: () => {
           if (typeof syncManualCheck === 'function') syncManualCheck();
+        },
+        qnav: (d) => {
+          const sec = d.sec;
+          ttsStop(true);
+          vcClosePopover();
+          if (sec === 'SP') {
+            view = 'speaking';
+            draw(true);
+            return;
+          }
+          if (sec === 'SCHR') {
+            view = 'vocab';
+            draw(true);
+            return;
+          }
+          if (sec === 'LV' || sec === 'SB' || sec === 'HV') {
+            if (!filt.startsWith(sec)) filt = sec + '1';
+            view = 'bank';
+            draw();
+            setTimeout(() => {
+              const panel = document.getElementById('bank-models-panel');
+              if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 30);
+          }
         },
         openGrammar: (d) => {
           gramModal = { i: +d.i, adjOpen: gramModal?.adjOpen || false, adjTab: gramModal?.adjTab || 'def' };
