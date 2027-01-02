@@ -32782,6 +32782,40 @@ ${rules}
           if (typeof syncSchedulePush === 'function') syncSchedulePush();
         } catch (_) {}
       }
+      function schRenderModelBodyHtml(modelText) {
+        if (schModelEditing) {
+          return `<textarea id="sch-model-editor" class="sch-model-editor" lang="de" dir="ltr" placeholder="الصق هنا النسخة المصحّحة الكاملة (B2)...">${esc(modelText)}</textarea>
+            <div class="row between tight" style="margin-top:8px;">
+              <small class="mut">يُحفظ في telc_schreiben_models ويزامن عبر Firebase</small>
+              <div class="row tight">
+                <button type="button" class="sm" data-a="schCancelModel">إلغاء</button>
+                <button type="button" class="sm main" data-a="schSaveModel">حفظ النسخة المصحّحة</button>
+              </div>
+            </div>`;
+        }
+        return `${modelText
+          ? `<div class="sch-model-text">${esc(modelText)}</div>`
+          : `<div class="mut" style="font-size:13.5px;padding:8px 0;">لا يوجد نموذج مصحّح لهذا الموضوع بعد. اضغط على الزر بالأسفل للصق نسختك المصحّحة.</div>`
+        }
+        <div class="row between tight" style="margin-top:8px;">
+          <small class="mut">يُحفظ في telc_schreiben_models</small>
+          <button type="button" class="sm" data-a="schEditModel">تعديل / حفظ النسخة المصحّحة</button>
+        </div>`;
+      }
+      function schRefreshModelBody() {
+        const wrap = document.querySelector('.sch-col-draft-wrap');
+        const keepTop = wrap ? wrap.scrollTop : 0;
+        const curT = SCHREIBEN_TASKS.find((t) => t.id === schCurId);
+        const modelText = schGetModelText(curT);
+        const body = document.getElementById('sch-model-panel-body');
+        if (body) body.innerHTML = schRenderModelBodyHtml(modelText);
+        const badge = document.getElementById('sch-model-badge');
+        if (badge) {
+          badge.textContent = modelText ? 'جاهز' : 'فارغ';
+          badge.className = 'badge' + (modelText ? ' ok' : '');
+        }
+        if (wrap) wrap.scrollTop = keepTop;
+      }
       function schGetErrors(id) {
         if (!Array.isArray(schErrors[id])) schErrors[id] = [];
         return schErrors[id];
@@ -33018,7 +33052,7 @@ ${rules}
             <section class="sch-work-grid">
               <div class="sch-col-task">
                 <div class="sch-tr-bar">
-                  <button type="button" class="sm ${schShowTr ? 'on' : ''}" data-a="schToggleTr">${schShowTr ? 'إخفاء الترجمة' : 'إظهار الترجمة'}</button>
+                  <button type="button" id="sch-tr-btn" class="sm ${schShowTr ? 'on' : ''}" data-a="schToggleTr">${schShowTr ? 'إخفاء الترجمة' : 'إظهار الترجمة'}</button>
                 </div>
                 <div class="sch-card is-anz">
                   <div class="row between tight" style="margin-bottom:8px;flex-wrap:wrap;">
@@ -33027,7 +33061,7 @@ ${rules}
                   </div>
                   <div class="sch-anz-body">${esc(fmt.ad)}</div>
                   ${fmt.aufgabe ? `<div class="sch-aufgabe-box"><div class="sch-aufgabe-head">📝 Aufgabe / المهمة</div><div class="sch-aufgabe-body">${esc(fmt.aufgabe)}</div></div>` : ''}
-                  ${schShowTr && curT.situation_ar ? `<div class="sch-sit-ar"><b>الموقف بالعربية:</b> ${esc(curT.situation_ar)}</div>` : ''}
+                  ${curT.situation_ar ? `<div class="sch-sit-ar" data-schtr ${schShowTr ? '' : 'hidden'}><b>الموقف بالعربية:</b> ${esc(curT.situation_ar)}</div>` : ''}
                 </div>
                 <div class="sch-card">
                   <strong>النقاط المطلوبة (Leitpunkte)</strong>
@@ -33038,7 +33072,7 @@ ${rules}
                         <input type="checkbox" data-schpt="${idx}" ${chk ? 'checked' : ''} style="margin-top:3px;flex:none;" />
                         <div style="flex:1;min-width:0;">
                           <div class="sch-pt-de">${idx + 1}. ${esc(pt.de)}</div>
-                          ${schShowTr && pt.ar ? `<div class="sch-pt-ar">${esc(pt.ar)}</div>` : ''}
+                          ${pt.ar ? `<div class="sch-pt-ar" data-schtr ${schShowTr ? '' : 'hidden'}>${esc(pt.ar)}</div>` : ''}
                         </div>
                       </label>`;
                     }).join('')}
@@ -33072,31 +33106,11 @@ ${rules}
                   <button type="button" class="sch-panel-hdr" data-a="schToggleModel" aria-expanded="${schModelOpen ? 'true' : 'false'}">
                     <span>📝 نموذج مصحّح كامل (B2)</span>
                     <span class="row tight">
-                      ${modelText ? '<span class="badge ok">جاهز</span>' : '<span class="badge">فارغ</span>'}
-                      <span>${schModelOpen ? '▲' : '▼'}</span>
+                      <span id="sch-model-badge" class="badge${modelText ? ' ok' : ''}">${modelText ? 'جاهز' : 'فارغ'}</span>
+                      <span id="sch-model-arrow">${schModelOpen ? '▲' : '▼'}</span>
                     </span>
                   </button>
-                  ${schModelOpen ? `<div class="sch-panel-body">
-                    ${schModelEditing ? `
-                      <textarea id="sch-model-editor" class="sch-model-editor" lang="de" dir="ltr" placeholder="الصق هنا النسخة المصحّحة الكاملة (B2)...">${esc(modelText)}</textarea>
-                      <div class="row between tight" style="margin-top:8px;">
-                        <small class="mut">يُحفظ في telc_schreiben_models ويزامن عبر Firebase</small>
-                        <div class="row tight">
-                          <button type="button" class="sm" data-a="schCancelModel">إلغاء</button>
-                          <button type="button" class="sm main" data-a="schSaveModel">حفظ النسخة المصحّحة</button>
-                        </div>
-                      </div>
-                    ` : `
-                      ${modelText
-                        ? `<div class="sch-model-text">${esc(modelText)}</div>`
-                        : `<div class="mut" style="font-size:13.5px;padding:8px 0;">لا يوجد نموذج مصحّح لهذا الموضوع بعد. اضغط على الزر بالأسفل للصق نسختك المصحّحة.</div>`
-                      }
-                      <div class="row between tight" style="margin-top:8px;">
-                        <small class="mut">يُحفظ في telc_schreiben_models</small>
-                        <button type="button" class="sm" data-a="schEditModel">تعديل / حفظ النسخة المصحّحة</button>
-                      </div>
-                    `}
-                  </div>` : ''}
+                  <div id="sch-model-panel-body" class="sch-panel-body" ${schModelOpen ? '' : 'hidden'}>${schRenderModelBodyHtml(modelText)}</div>
                 </div>
 
                 <div class="sch-card">
@@ -33918,23 +33932,51 @@ ${rules}
           draw(true);
         },
         schToggleTr: () => {
+          const taskCol = document.querySelector('.sch-col-task');
+          const keepTop = taskCol ? taskCol.scrollTop : 0;
           schShowTr = !schShowTr;
-          draw();
+          document.querySelectorAll('[data-schtr]').forEach((el) => {
+            el.hidden = !schShowTr;
+          });
+          const btn = document.getElementById('sch-tr-btn');
+          if (btn) {
+            btn.classList.toggle('on', schShowTr);
+            btn.textContent = schShowTr ? 'إخفاء الترجمة' : 'إظهار الترجمة';
+          }
+          if (taskCol) taskCol.scrollTop = keepTop;
         },
         schToggleModel: () => {
+          const wrap = document.querySelector('.sch-col-draft-wrap');
+          const keepTop = wrap ? wrap.scrollTop : 0;
           schModelOpen = !schModelOpen;
-          if (!schModelOpen) schModelEditing = false;
-          draw();
+          if (!schModelOpen && schModelEditing) {
+            schModelEditing = false;
+            schRefreshModelBody();
+          }
+          const body = document.getElementById('sch-model-panel-body');
+          const arrow = document.getElementById('sch-model-arrow');
+          const hdr = document.querySelector('[data-a="schToggleModel"]');
+          if (body) body.hidden = !schModelOpen;
+          if (arrow) arrow.textContent = schModelOpen ? '▲' : '▼';
+          if (hdr) hdr.setAttribute('aria-expanded', schModelOpen ? 'true' : 'false');
+          if (wrap) wrap.scrollTop = keepTop;
         },
         schEditModel: () => {
+          const wrap = document.querySelector('.sch-col-draft-wrap');
+          const keepTop = wrap ? wrap.scrollTop : 0;
           schModelOpen = true;
           schModelEditing = true;
-          draw();
-          setTimeout(() => document.getElementById('sch-model-editor')?.focus(), 20);
+          const body = document.getElementById('sch-model-panel-body');
+          if (body) body.hidden = false;
+          schRefreshModelBody();
+          if (wrap) wrap.scrollTop = keepTop;
+          try {
+            document.getElementById('sch-model-editor')?.focus({ preventScroll: true });
+          } catch (_) {}
         },
         schCancelModel: () => {
           schModelEditing = false;
-          draw();
+          schRefreshModelBody();
         },
         schSaveModel: () => {
           const el = document.getElementById('sch-model-editor');
@@ -33942,7 +33984,7 @@ ${rules}
           schModels[schCurId] = el.value.trim();
           schModelEditing = false;
           saveSchModels();
-          draw();
+          schRefreshModelBody();
           toast('تم حفظ النسخة المصحّحة ✅', 'ok');
         },
         schErrAdd: () => {
