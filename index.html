@@ -28905,14 +28905,18 @@
         return Array.isArray(arr) ? arr : [];
       })();
       const saveDaily = () => {
+        let ok = false;
         try {
           localStorage.setItem(DAILY_KEY, JSON.stringify(dailyErrors));
-          if (typeof syncSchedulePush === 'function') syncSchedulePush();
-          return true;
+          ok = true;
         } catch (e) {
           say('الحفظ المحلي للأخطاء اليومية غير متاح أو ممتلئ.', 'no');
           return false;
         }
+        try {
+          if (ok && typeof syncSchedulePush === 'function') syncSchedulePush();
+        } catch (_) {}
+        return ok;
       };
       const localDateKey = (d = new Date()) =>
         `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -29070,15 +29074,19 @@
       }
 
       const save = () => {
+        let ok = false;
         try {
           P.dataVer = DATA_VERSION;
           localStorage.setItem(KEY, JSON.stringify(P));
-          if (typeof syncSchedulePush === 'function') syncSchedulePush();
-          return true;
+          ok = true;
         } catch (e) {
           say('الحفظ المحلي غير متاح أو ممتلئ؛ صدّر بياناتك قبل الإغلاق.', 'no');
           return false;
         }
+        try {
+          if (ok && typeof syncSchedulePush === 'function') syncSchedulePush();
+        } catch (_) {}
+        return ok;
       };
 
       let toastTimer = 0;
@@ -30366,14 +30374,18 @@ ${rules}
         spTick = 0,
         spWarned = false;
       const saveSpeak = () => {
+        let ok = false;
         try {
           localStorage.setItem(SPEAK_KEY, JSON.stringify(spState));
-          if (typeof syncSchedulePush === 'function') syncSchedulePush();
-          return true;
+          ok = true;
         } catch (e) {
           say('الحفظ المحلي لتقدم Sprechen غير متاح.', 'no');
           return false;
         }
+        try {
+          if (ok && typeof syncSchedulePush === 'function') syncSchedulePush();
+        } catch (_) {}
+        return ok;
       };
       function stopSpTimer() {
         clearInterval(spTick);
@@ -30962,14 +30974,18 @@ ${rules}
       let vcReqSeq = 0;
 
       function saveVocab() {
+        let ok = false;
         try {
           localStorage.setItem(VOCAB_KEY, JSON.stringify(VOCAB));
-          if (typeof syncSchedulePush === 'function') syncSchedulePush();
-          return true;
+          ok = true;
         } catch (_) {
           toast('تعذر حفظ دفتر المفردات في localStorage.', 'no');
           return false;
         }
+        try {
+          if (ok && typeof syncSchedulePush === 'function') syncSchedulePush();
+        } catch (_) {}
+        return ok;
       }
 
       function vcCleanHtml(html) {
@@ -32689,8 +32705,16 @@ ${rules}
           toast(`تم تصدير النماذج المضافة (${P.extra.length}).`, 'ok');
         },
         expp: () => {
-          download('telc-progress-backup.json', P);
-          toast('تم تصدير التقدم والنماذج المضافة.', 'ok');
+          const backup = {
+            ...P,
+            dailyErrors,
+            spState,
+            vocab: VOCAB,
+            telcKeys: typeof syncCollectLocal === 'function' ? syncCollectLocal() : {},
+            exportedAt: new Date().toISOString(),
+          };
+          download('telc-progress-backup.json', backup);
+          toast(`تم تصدير التقدم + أخطائي اليومية (${dailyErrors.length}) + مفرداتي (${VOCAB.length}) + Sprechen.`, 'ok');
         },
         copy: () => copyText(aiPrompt(prompt_part, prompt_mode), 'تم نسخ الـ Prompt ✅'),
         ocr: async () => {
@@ -33095,23 +33119,88 @@ ${rules}
                 saveVocab();
                 say(`تم استيراد المفردات ✅ (جديد: ${added}، محدّث: ${updated})`, 'ok');
               } else {
-                if (!j || typeof j !== 'object' || !j.log || !j.best)
+                if (!j || typeof j !== 'object' || (!j.log && !j.best && !j.telcKeys && !Array.isArray(j.dailyErrors) && !Array.isArray(j.vocab)))
                   throw new Error('هذا الملف ليس نسخة تقدم صالحة (يجب أن يحتوي على log و best).');
-                Object.assign(P.log, j.log);
-                for (const k in j.best)
-                  P.best[k] = Math.max(P.best[k] || 0, j.best[k]);
+                // 1. Restore any raw telc_* keys first (skipping sync timestamp)
+                if (j.telcKeys && typeof j.telcKeys === 'object') {
+                  for (const [k, v] of Object.entries(j.telcKeys)) {
+                    if (typeof isSyncKey === 'function' && isSyncKey(k) && k !== KEY && k !== DAILY_KEY && k !== SPEAK_KEY && k !== VOCAB_KEY && typeof v === 'string') {
+                      try { localStorage.setItem(k, v); } catch (_) {}
+                    }
+                  }
+                }
+                // 2. Merge main progress (telcB2)
+                if (j.log && typeof j.log === 'object') Object.assign(P.log, j.log);
+                if (j.best && typeof j.best === 'object') {
+                  for (const k in j.best)
+                    P.best[k] = Math.max(P.best[k] || 0, j.best[k]);
+                }
                 if (j.notes && typeof j.notes === 'object') {
                   for (const k in j.notes) {
                     if (!P.notes[k] && j.notes[k]) P.notes[k] = j.notes[k];
                   }
                 }
+                if (j.hl && typeof j.hl === 'object') {
+                  for (const k in j.hl) {
+                    if (!P.hl[k] && Array.isArray(j.hl[k])) P.hl[k] = j.hl[k];
+                  }
+                }
                 let exMsg = '';
                 if (Array.isArray(j.extra) && j.extra.length) {
                   const res = addExercises(j.extra, { allowOverwrite: false });
-                  exMsg = ` — تمارين إضافية: +${res.added}، محدّث: ${res.updated}`;
+                  exMsg += ` — تمارين إضافية: +${res.added}، محدّث: ${res.updated}`;
+                }
+                // 3. Merge dailyErrors ("أخطائي اليومية")
+                let dailyArr = Array.isArray(j.dailyErrors) ? j.dailyErrors : null;
+                if (!dailyArr && typeof j.telcKeys?.[DAILY_KEY] === 'string') {
+                  try { const p = JSON.parse(j.telcKeys[DAILY_KEY]); if (Array.isArray(p)) dailyArr = p; } catch (_) {}
+                }
+                if (dailyArr && dailyArr.length) {
+                  let dAdd = 0, dUpd = 0;
+                  dailyArr.forEach((entry) => {
+                    if (!entry || !entry.id) return;
+                    const idx = dailyErrors.findIndex((x) => x.id === entry.id);
+                    if (idx >= 0) {
+                      dailyErrors[idx] = { ...dailyErrors[idx], ...entry, mastered: Boolean(dailyErrors[idx].mastered || entry.mastered) };
+                      dUpd++;
+                    } else {
+                      dailyErrors.push(entry);
+                      dAdd++;
+                    }
+                  });
+                  exMsg += ` — أخطاء يومية: +${dAdd}`;
+                }
+                // 4. Merge Sprechen progress ("Sprechen")
+                let spObj = j.spState && typeof j.spState === 'object' ? j.spState : null;
+                if (!spObj && typeof j.telcKeys?.[SPEAK_KEY] === 'string') {
+                  try { const p = JSON.parse(j.telcKeys[SPEAK_KEY]); if (p && typeof p === 'object') spObj = p; } catch (_) {}
+                }
+                if (spObj?.done && typeof spObj.done === 'object') {
+                  spState.done = { ...spObj.done, ...(spState.done || {}) };
+                  exMsg += ` — Sprechen: ${Object.keys(spState.done).length}`;
+                }
+                // 5. Merge Wortschatz ("مفرداتي" / telc_vocab_v1)
+                let vocArr = Array.isArray(j.vocab) ? j.vocab : null;
+                if (!vocArr && typeof j.telcKeys?.[VOCAB_KEY] === 'string') {
+                  try { const p = JSON.parse(j.telcKeys[VOCAB_KEY]); if (Array.isArray(p)) vocArr = p; } catch (_) {}
+                }
+                if (vocArr && vocArr.length) {
+                  let vAdd = 0;
+                  vocArr.forEach((raw) => {
+                    const word = String(raw?.word || '').trim();
+                    if (!word) return;
+                    const idx = VOCAB.findIndex((x) => x.word.toLowerCase() === word.toLowerCase());
+                    if (idx >= 0) VOCAB[idx] = { ...raw, ...VOCAB[idx], id: VOCAB[idx].id };
+                    else { VOCAB.push(raw); vAdd++; }
+                  });
+                  exMsg += ` — مفرداتي: +${vAdd}`;
                 }
                 save();
-                say('تم استيراد التقدم بنجاح ✅' + exMsg, 'ok');
+                saveDaily();
+                saveSpeak();
+                saveVocab();
+                if (typeof syncSchedulePush === 'function') syncSchedulePush();
+                say('تم استيراد جميع البيانات بنجاح ✅' + exMsg, 'ok');
               }
               draw();
             })
@@ -33327,11 +33416,12 @@ ${rules}
       };
       const SYNC_LAST_KEY = 'telc_sync_last_updated';
       const SYNC_PATH = 'telc_sync/main';
-      let syncDb = null;
-      let syncRef = null;
-      let syncPushTimer = 0;
-      let isApplyingRemote = false;
-      let syncStatus = 'off'; // 'ok' | 'sync' | 'off'
+      var syncReady = false;
+      var syncDb = null;
+      var syncRef = null;
+      var syncPushTimer = 0;
+      var isApplyingRemote = false;
+      var syncStatus = 'off'; // 'ok' | 'sync' | 'off'
 
       function isSyncKey(k) {
         return k === 'telcB2' || (typeof k === 'string' && k.startsWith('telc_') && k !== SYNC_LAST_KEY);
@@ -33432,16 +33522,18 @@ ${rules}
       function syncApplyRemote(remote) {
         if (!remote || typeof remote !== 'object' || !remote.data) return;
         isApplyingRemote = true;
+        let changed = false;
         try {
           for (const [k, v] of Object.entries(remote.data)) {
-            if (isSyncKey(k) && typeof v === 'string') {
+            if (isSyncKey(k) && typeof v === 'string' && localStorage.getItem(k) !== v) {
               localStorage.setItem(k, v);
+              changed = true;
             }
           }
           if (remote.lastUpdated) {
             localStorage.setItem(SYNC_LAST_KEY, String(remote.lastUpdated));
           }
-          syncReloadState();
+          if (changed) syncReloadState();
           setSyncStatus('ok');
         } catch (_) {
           setSyncStatus('off');
@@ -33472,7 +33564,7 @@ ${rules}
           });
       }
       function syncSchedulePush() {
-        if (isApplyingRemote || !syncRef) return;
+        if (!syncReady || isApplyingRemote || !syncRef) return;
         clearTimeout(syncPushTimer);
         setSyncStatus('sync');
         syncPushTimer = setTimeout(() => {
@@ -33520,6 +33612,7 @@ ${rules}
           }
           syncDb = window.firebase.database();
           syncRef = syncDb.ref(SYNC_PATH);
+          syncReady = true;
           syncDb.ref('.info/connected').on('value', (snap) => {
             if (snap.val() === true) {
               setSyncStatus(syncPushTimer ? 'sync' : 'ok');
