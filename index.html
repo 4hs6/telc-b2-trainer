@@ -85,7 +85,7 @@
       body {
         min-height: 100%;
         margin: 0;
-        overflow-x: hidden;
+        overflow-x: clip;
       }
       body {
         display: flex;
@@ -99,7 +99,13 @@
         text-rendering: optimizeLegibility;
       }
       body.is-exam {
+        height: 100vh;
         height: 100dvh;
+        overflow: hidden;
+      }
+      body.is-exam #app {
+        flex: 1;
+        min-height: 0;
         overflow: hidden;
       }
 
@@ -348,18 +354,86 @@
         flex: 1;
         min-height: 0;
         display: grid;
-        grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
-        gap: 14px;
-        padding: 12px 14px 14px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+        padding: 12px 16px;
+        overflow: hidden;
+      }
+      .split.is-hv {
+        grid-template-columns: minmax(0, 1fr);
       }
       .col {
-        overflow: auto;
+        overflow-y: auto;
+        overflow-x: hidden;
         min-height: 0;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
-        padding-inline: 2px;
-        padding-bottom: 18px;
+        padding-inline: 4px 6px;
+        padding-bottom: 20px;
         scroll-behavior: smooth;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line-strong) transparent;
+      }
+      .col::-webkit-scrollbar {
+        width: 6px;
+      }
+      .col::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .col::-webkit-scrollbar-thumb {
+        background: var(--line-strong);
+        border-radius: 99px;
+      }
+      .col::-webkit-scrollbar-thumb:hover {
+        background: var(--mut);
+      }
+      .exam-shell {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .exam-foot {
+        flex: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 16px calc(9px + env(safe-area-inset-bottom));
+        background: var(--hdr-bg);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.04);
+        z-index: 18;
+      }
+      .exam-foot-grp {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 860px) {
+        body.is-exam {
+          height: 100dvh;
+          overflow: hidden;
+        }
+        .split {
+          grid-template-columns: minmax(0, 1fr);
+          overflow-y: auto;
+          overflow-x: hidden;
+          padding: 10px 12px 24px;
+          gap: 12px;
+        }
+        .split .col {
+          overflow: visible;
+        }
+        .split[data-p='text'] .col.q,
+        .split[data-p='q'] .col.t {
+          display: none;
+        }
       }
 
       .box {
@@ -933,12 +1007,43 @@
         flex: 1;
         min-width: 0;
       }
+      .bank-section-panel {
+        --sec-color: #0F766E;
+        background: color-mix(in srgb, var(--sec-color) 5%, var(--card));
+        border: 1px solid color-mix(in srgb, var(--sec-color) 24%, var(--line));
+        border-top: 4px solid var(--sec-color);
+        border-radius: 18px;
+        padding: 16px 18px 20px;
+        box-shadow: var(--shadow);
+        scroll-margin-top: 76px;
+        margin-bottom: 16px;
+      }
+      [data-theme='dark'] .bank-section-panel {
+        background: color-mix(in srgb, var(--sec-color) 11%, var(--card));
+        border-color: color-mix(in srgb, var(--sec-color) 32%, var(--line));
+      }
       .bank-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-        align-items: start;
-        gap: 12px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 11px;
         margin-top: 10px;
+      }
+      @media (max-width: 1180px) {
+        .bank-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 920px) {
+        .bank-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 640px) {
+        .bank-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 9px;
+        }
       }
       .bank-card {
         display: flex;
@@ -2732,12 +2837,1280 @@
         font-size: 13px;
         line-height: 1.5;
       }
+      /* Smart Vocabulary Notebook (Wortschatz) & Instant Lookup Popover */
+      .vc-pop {
+        position: fixed;
+        z-index: 120;
+        width: min(460px, 92vw);
+        max-height: 80vh;
+        background: var(--card);
+        color: var(--ink);
+        border: 1px solid var(--line-strong);
+        border-radius: 16px;
+        box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
+        padding: 13px 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow: hidden;
+        direction: rtl;
+        text-align: right;
+      }
+      [data-theme='dark'] .vc-pop {
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      }
+      .vc-pop-head {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      .vc-pop-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding-right: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line-strong) transparent;
+      }
+      .vc-pop-body::-webkit-scrollbar {
+        width: 5px;
+      }
+      .vc-pop-body::-webkit-scrollbar-thumb {
+        background: var(--line-strong);
+        border-radius: 99px;
+      }
+      .vc-pop-word {
+        font-family: var(--font-de);
+        font-size: 14px;
+        line-height: 1.5;
+        font-weight: 600;
+        color: var(--acc);
+        direction: ltr;
+        text-align: left;
+        unicode-bidi: plaintext;
+        word-break: break-word;
+        max-height: 110px;
+        overflow-y: auto;
+        padding: 6px 9px;
+        background: var(--card-alt);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        scrollbar-width: thin;
+      }
+      .vc-pop-foot {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+      .vc-pop-pos {
+        display: inline-block;
+        margin-top: 3px;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: var(--acc-soft);
+        color: var(--acc);
+        direction: ltr;
+      }
+      .vc-pop-box {
+        background: var(--card-alt);
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 9px 11px;
+        font-size: 13.5px;
+        line-height: 1.6;
+      }
+      .vc-pop-lbl {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--mut);
+        margin-bottom: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .vc-pop-de {
+        font-family: var(--font-de);
+        direction: ltr;
+        text-align: left;
+        unicode-bidi: plaintext;
+        color: var(--ink);
+      }
+      .vc-pop-ar {
+        font-family: var(--font-ar);
+        direction: rtl;
+        text-align: right;
+        unicode-bidi: plaintext;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .vc-pop-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .vc-pop-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        background: var(--bg-soft);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+      .vc-pop-links a:hover {
+        border-color: var(--acc);
+        color: var(--acc);
+      }
+      .vc-pop-in {
+        width: 100%;
+        padding: 6px 9px;
+        border-radius: 9px;
+        border: 1px solid var(--line-strong);
+        background: var(--card);
+        color: var(--ink);
+        font-size: 13px;
+        margin-top: 4px;
+      }
+      .vc-pop-warn {
+        font-size: 12.5px;
+        color: var(--warn);
+        background: var(--warn-soft);
+        border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+        border-radius: 9px;
+        padding: 6px 9px;
+      }
+      .vc-hero {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 20px 22px;
+        margin-bottom: 14px;
+        border-radius: 17px;
+        background: linear-gradient(135deg, #0F766E 0%, #134E4A 100%);
+        color: #FFFFFF;
+        box-shadow: 0 8px 24px rgba(15, 118, 110, 0.18);
+      }
+      [data-theme='dark'] .vc-hero {
+        background: linear-gradient(135deg, #0F4F4A 0%, #0B2F2D 100%);
+        border: 1px solid rgba(94, 234, 212, 0.18);
+      }
+      .vc-hero h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .vc-hero p {
+        margin: 4px 0 0;
+        font-size: 13.5px;
+        color: rgba(240, 253, 250, 0.85);
+      }
+      .vc-hero-act {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .vc-hero-act button,
+      .vc-hero-act .btn {
+        background: rgba(255, 255, 255, 0.16);
+        color: #FFFFFF;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .vc-hero-act button:hover:not(:disabled),
+      .vc-hero-act .btn:hover {
+        background: #FFFFFF;
+        color: #0F766E;
+        border-color: #FFFFFF;
+      }
+      .vc-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 6px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        margin-bottom: 14px;
+        box-shadow: var(--shadow);
+      }
+      .vc-tab {
+        flex: 1;
+        min-width: 140px;
+        padding: 9px 14px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--mut);
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .vc-tab.on {
+        background: var(--acc);
+        color: var(--on);
+        border-color: var(--acc);
+      }
+      .vc-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+        align-items: start;
+        gap: 12px;
+      }
+      .vc-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 15px 16px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .vc-card-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .vc-word {
+        font-family: var(--font-de);
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--acc);
+        direction: ltr;
+        text-align: left;
+        unicode-bidi: plaintext;
+      }
+      .vc-ar-txt {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink);
+        unicode-bidi: plaintext;
+      }
+      .vc-de-txt {
+        font-family: var(--font-de);
+        font-size: 13.5px;
+        line-height: 1.65;
+        color: var(--mut);
+        direction: ltr;
+        text-align: left;
+        unicode-bidi: plaintext;
+      }
+      .vc-sent {
+        font-family: var(--font-de);
+        font-size: 13px;
+        line-height: 1.6;
+        direction: ltr;
+        text-align: left;
+        unicode-bidi: plaintext;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--card-alt);
+        border: 1px dashed var(--line-strong);
+        color: var(--ink);
+      }
+      .vc-flash-wrap {
+        max-width: 620px;
+        margin: 12px auto 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .vc-flash {
+        min-height: 260px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-top: 4px solid var(--acc);
+        border-radius: 18px;
+        padding: 28px 26px;
+        box-shadow: var(--shadow-act);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 12px;
+        cursor: pointer;
+        user-select: none;
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+      }
+      .vc-flash:hover {
+        transform: translateY(-2px);
+      }
+      .vc-flash-word {
+        font-family: var(--font-de);
+        font-size: clamp(24px, 4vw, 34px);
+        font-weight: 800;
+        color: var(--acc);
+        direction: ltr;
+        unicode-bidi: plaintext;
+      }
+      .vc-quiz-card {
+        max-width: 680px;
+        margin: 10px auto 0;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 22px 24px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .vc-quiz-opt {
+        width: 100%;
+        text-align: start;
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--line-strong);
+        background: var(--card-alt);
+        font-size: 14.5px;
+        line-height: 1.5;
+        unicode-bidi: plaintext;
+      }
+      .vc-quiz-opt.is-ok {
+        background: var(--ok-soft);
+        border-color: var(--ok);
+        color: var(--ok);
+        font-weight: 700;
+      }
+      .vc-quiz-opt.is-no {
+        background: var(--no-soft);
+        border-color: var(--no);
+        color: var(--no);
+        font-weight: 700;
+      }
+      /* ============================================================
+         4bereiten-Style Compact Split-Pane Exam Workspace Polish
+         ============================================================ */
+      body.is-exam {
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #f4f7f6;
+      }
+      [data-theme='dark'] body.is-exam,
+      html[data-theme='dark'] body.is-exam {
+        background: var(--bg);
+      }
+      body.is-exam > header {
+        padding: 5px 14px;
+        box-shadow: none;
+        border-bottom-color: #e2e8e6;
+      }
+      [data-theme='dark'] body.is-exam > header {
+        border-bottom-color: var(--line);
+      }
+      body.is-exam .exam-shell {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #f4f7f6;
+      }
+      [data-theme='dark'] body.is-exam .exam-shell {
+        background: var(--bg);
+      }
+      body.is-exam .bar {
+        padding: 6px 14px;
+        background: var(--card);
+        border-bottom: 1px solid #e2e8e6;
+        flex: none;
+      }
+      [data-theme='dark'] body.is-exam .bar {
+        border-bottom-color: var(--line);
+      }
+      body.is-exam .bar-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        gap: 6px;
+      }
+      body.is-exam .bar-row::-webkit-scrollbar {
+        display: none;
+      }
+      body.is-exam .bar-row button.sm,
+      body.is-exam .bar-row select {
+        padding: 4px 9px;
+        min-height: 30px;
+        font-size: 12.5px;
+        border-radius: 8px;
+      }
+      body.is-exam .bar-row .sec-timer {
+        font-size: 12.5px;
+        padding: 3px 8px;
+      }
+      body.is-exam .split {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 14px;
+        padding: 12px 16px;
+        overflow: hidden;
+      }
+      body.is-exam .split.is-hv {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      body.is-exam .col {
+        background: var(--card);
+        border: 1px solid #e2e8e6;
+        border-radius: 14px;
+        padding: 16px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        min-height: 0;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+      }
+      [data-theme='dark'] body.is-exam .col {
+        border-color: var(--line);
+        scrollbar-color: #475569 transparent;
+      }
+      body.is-exam .col::-webkit-scrollbar {
+        width: 6px;
+      }
+      body.is-exam .col::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      body.is-exam .col::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 99px;
+      }
+      [data-theme='dark'] body.is-exam .col::-webkit-scrollbar-thumb {
+        background: #475569;
+      }
+      body.is-exam .col.t .box {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin-bottom: 12px;
+      }
+      body.is-exam .col.t .de {
+        font-family: var(--font-de);
+        font-size: 17.5px;
+        line-height: 1.75;
+        color: #1e293b;
+        background: #fafcfb;
+        border: 1px solid #e6ecea;
+        border-radius: 10px;
+        padding: 16px 18px;
+      }
+      [data-theme='dark'] body.is-exam .col.t .de {
+        color: var(--ink);
+        background: var(--card-alt);
+        border-color: var(--line);
+      }
+      body.is-exam .col.t .de p {
+        margin: 0 0 0.85em;
+      }
+      body.is-exam .col.t .de p:last-child {
+        margin-bottom: 0;
+      }
+      body.is-exam .col.q .box {
+        background: transparent;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        box-shadow: none;
+      }
+      [data-theme='dark'] body.is-exam .col.q .box {
+        border-color: var(--line);
+      }
+      body.is-exam .col.q .opt,
+      body.is-exam .col.q label.opt {
+        font-family: var(--font-de);
+        padding: 10px 14px;
+        font-size: 15.5px;
+        line-height: 1.45;
+        margin-block: 0 8px;
+        min-height: 0;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        background: #fafcfb;
+        color: #1e293b;
+        gap: 10px;
+        align-items: center;
+      }
+      [data-theme='dark'] body.is-exam .col.q .opt,
+      [data-theme='dark'] body.is-exam .col.q label.opt {
+        background: var(--card-alt);
+        border-color: var(--line);
+        color: var(--ink);
+      }
+      body.is-exam .col.q .opt:last-child,
+      body.is-exam .col.q label.opt:last-child {
+        margin-bottom: 0;
+      }
+      body.is-exam .col.q .opt:hover:not(:disabled),
+      body.is-exam .col.q label.opt:hover {
+        background: var(--acc-soft);
+        border-color: var(--acc);
+      }
+      body.is-exam .col.q .opt.sel,
+      body.is-exam .col.q label.opt.sel {
+        background: var(--hi);
+        border-color: var(--acc);
+        color: var(--hi-ink);
+        font-weight: 600;
+      }
+      body.is-exam .col.q .opt.used {
+        opacity: 0.56;
+        border-style: dashed;
+      }
+      body.is-exam .col.q .opt.used span {
+        text-decoration: line-through;
+        text-decoration-color: var(--mut);
+      }
+      .opt.is-draggable {
+        cursor: grab;
+      }
+      .opt.is-dragging {
+        opacity: 0.45;
+        transform: scale(0.98);
+        cursor: grabbing;
+      }
+      .drag-handle {
+        flex: none;
+        color: var(--mut);
+        font-size: 14px;
+        letter-spacing: -1px;
+        line-height: 1;
+        user-select: none;
+        opacity: 0.7;
+      }
+      .drop-slot {
+        transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+      }
+      .drop-slot.is-dragover {
+        border-color: var(--acc) !important;
+        background: var(--acc-soft) !important;
+        box-shadow: 0 0 0 3px var(--acc-soft) !important;
+      }
+      .slot-clear-btn {
+        padding: 1px 6px;
+        font-size: 12px;
+        line-height: 1.3;
+        min-height: 0;
+        border-radius: 99px;
+        border: 1px solid var(--line-strong);
+        background: var(--card);
+        color: var(--mut);
+      }
+      .slot-clear-btn:hover:not(:disabled) {
+        color: var(--no);
+        border-color: var(--no);
+        background: var(--no-soft);
+      }
+      /* Option card text selection & handle-only drag + quick translate button */
+      .opt-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+      }
+      .opt-txt {
+        flex: 1;
+        min-width: 0;
+        user-select: text;
+        -webkit-user-select: text;
+        cursor: text;
+      }
+      .opt.is-draggable {
+        cursor: default;
+      }
+      .drag-handle {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 5px;
+        border-radius: 6px;
+        cursor: grab;
+        color: var(--mut);
+        font-size: 14px;
+        letter-spacing: -1px;
+        line-height: 1;
+        user-select: none;
+        opacity: 0.72;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      .drag-handle:hover {
+        background: var(--acc-soft);
+        color: var(--acc);
+        opacity: 1;
+      }
+      .drag-handle:active {
+        cursor: grabbing;
+      }
+      .opt-tr-btn {
+        flex: none;
+        padding: 3px 7px;
+        min-height: 0;
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1.3;
+        border-radius: 7px;
+        border: 1px solid var(--line-strong);
+        background: var(--card);
+        color: var(--acc);
+        cursor: pointer;
+        user-select: none;
+        opacity: 0.85;
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      }
+      .opt-tr-btn:hover:not(:disabled) {
+        background: var(--acc);
+        border-color: var(--acc);
+        color: var(--on);
+        opacity: 1;
+      }
+      /* Smart Hint (تلميح) Toggle & Lavender Highlight */
+      mark.hint-mark {
+        background: #f3e8ff;
+        color: inherit;
+        border-bottom: 2px solid #9333ea;
+        border-radius: 4px;
+        padding: 1px 3px;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+      [data-theme='dark'] mark.hint-mark {
+        background: rgba(147, 51, 234, 0.24);
+        border-bottom-color: #c084fc;
+      }
+      .hint-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 10px;
+        direction: ltr;
+      }
+      .hint-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 11px;
+        font-size: 12.5px;
+        font-weight: 600;
+        border-radius: 99px;
+        border: 1px solid #d8b4fe;
+        background: #faf5ff;
+        color: #7e22ce;
+        cursor: pointer;
+        direction: rtl;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+      .hint-btn:hover:not(:disabled) {
+        background: #f3e8ff;
+        border-color: #9333ea;
+      }
+      .hint-btn.on {
+        background: #9333ea;
+        border-color: #9333ea;
+        color: #ffffff;
+      }
+      [data-theme='dark'] .hint-btn {
+        background: rgba(147, 51, 234, 0.16);
+        border-color: rgba(192, 132, 252, 0.45);
+        color: #d8b4fe;
+      }
+      [data-theme='dark'] .hint-btn.on {
+        background: #9333ea;
+        border-color: #c084fc;
+        color: #ffffff;
+      }
+      .hint-box {
+        margin-top: 8px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: #faf5ff;
+        border: 1px solid #e9d5ff;
+        border-inline-start: 3px solid #9333ea;
+        color: #581c87;
+        font-size: 13.5px;
+        line-height: 1.55;
+        direction: rtl;
+        text-align: right;
+      }
+      [data-theme='dark'] .hint-box {
+        background: rgba(147, 51, 234, 0.14);
+        border-color: rgba(192, 132, 252, 0.35);
+        border-inline-start-color: #c084fc;
+        color: #f3e8ff;
+      }
+      /* Compact Answer Key Summary Strip (Post-Check PDF Verification) */
+      .ans-key-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        margin: 8px 16px 0;
+        padding: 8px 14px;
+        background: var(--card);
+        border: 1px solid var(--line-strong);
+        border-inline-start: 4px solid var(--acc);
+        border-radius: 12px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+        flex: none;
+        direction: rtl;
+      }
+      .ans-key-items {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        direction: ltr;
+        font-family: var(--font-de);
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .ans-key-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 3px 9px;
+        border-radius: 8px;
+        background: var(--ok-soft);
+        border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+        color: var(--ok);
+      }
+      .ans-key-chip.is-wrong {
+        background: var(--no-soft);
+        border-color: color-mix(in srgb, var(--no) 45%, transparent);
+        color: var(--no);
+      }
+      .ans-key-sep {
+        color: var(--line-strong);
+        font-weight: 400;
+        user-select: none;
+      }
+      /* SB1 Grammar Hint (القواعد) Button & Non-Spoiler Comparison Modal */
+      .gram-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        min-height: 0;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 99px;
+        border: 1px solid #f5d061;
+        background: #fef9c3;
+        color: #854d0e;
+        cursor: pointer;
+        transition: background 0.14s ease, border-color 0.14s ease;
+      }
+      .gram-btn:hover:not(:disabled) {
+        background: #fef08a;
+        border-color: #eab308;
+      }
+      [data-theme='dark'] .gram-btn {
+        background: rgba(234, 179, 8, 0.18);
+        border-color: rgba(250, 204, 21, 0.45);
+        color: #fde047;
+      }
+      .gram-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 140;
+        background: rgba(15, 23, 42, 0.48);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+      }
+      .gram-modal {
+        width: min(760px, 96vw);
+        max-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--card);
+        color: var(--ink);
+        border: 1px solid var(--line-strong);
+        border-radius: 18px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+        direction: rtl;
+        text-align: right;
+      }
+      .gram-head {
+        flex-shrink: 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+        background: var(--card);
+      }
+      .gram-head h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .gram-sub {
+        font-size: 12.5px;
+        color: var(--acc);
+        font-weight: 600;
+        margin-top: 2px;
+      }
+      .gram-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 14px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        scrollbar-width: thin;
+      }
+      .gram-note {
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: var(--warn-soft);
+        border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .gram-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 10px;
+      }
+      @media (max-width: 680px) {
+        .gram-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .gram-card {
+        background: var(--card-alt);
+        border: 1px solid var(--line);
+        border-top: 3px solid var(--acc);
+        border-radius: 13px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .gram-card-word {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        direction: ltr;
+        text-align: left;
+      }
+      .gram-word-txt {
+        font-family: var(--font-de);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--acc);
+      }
+      .gram-badges {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .g-badge {
+        display: inline-block;
+        padding: 1px 7px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 700;
+        direction: ltr;
+      }
+      .g-badge.dat { background: #dcfce7; color: #166534; }
+      .g-badge.akk { background: #fee2e2; color: #991b1b; }
+      .g-badge.gen { background: #f3e8ff; color: #6b21a8; }
+      .g-badge.nom { background: #dbeafe; color: #1e40af; }
+      .g-badge.pos { background: #fef3c7; color: #92400e; }
+      [data-theme='dark'] .g-badge.dat { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+      [data-theme='dark'] .g-badge.akk { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+      [data-theme='dark'] .g-badge.gen { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+      [data-theme='dark'] .g-badge.nom { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+      [data-theme='dark'] .g-badge.pos { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+      .gram-lbl {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--mut);
+        margin-bottom: 2px;
+      }
+      .gram-rule {
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--ink);
+      }
+      .gram-ex {
+        padding: 7px 10px;
+        border-radius: 9px;
+        background: var(--card);
+        border: 1px dashed var(--line-strong);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .gram-ex-de {
+        font-family: var(--font-de);
+        direction: ltr;
+        text-align: left;
+        color: var(--ink);
+      }
+      .gram-ex-de mark {
+        background: #fef08a;
+        color: #0f172a;
+        border-radius: 3px;
+        padding: 0 3px;
+        font-weight: 700;
+      }
+      .gram-ex-ar {
+        margin-top: 3px;
+        color: var(--mut);
+        font-size: 12.5px;
+      }
+      .gram-adj-box {
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: var(--card-alt);
+        overflow: hidden;
+      }
+      .gram-adj-hdr {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .gram-adj-body {
+        padding: 0 14px 14px;
+        border-top: 1px solid var(--line);
+      }
+      .gram-adj-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 10px 0;
+      }
+      .gram-adj-tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: var(--font-de);
+        font-size: 13px;
+        direction: ltr;
+        text-align: center;
+        background: var(--card);
+        border-radius: 9px;
+        overflow: hidden;
+      }
+      .gram-adj-tbl th,
+      .gram-adj-tbl td {
+        padding: 6px 8px;
+        border: 1px solid var(--line);
+      }
+      .gram-adj-tbl tr.k-nom th { background: rgba(59, 130, 246, 0.14); color: #1d4ed8; }
+      .gram-adj-tbl tr.k-akk th { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
+      .gram-adj-tbl tr.k-dat th { background: rgba(34, 197, 94, 0.14); color: #15803d; }
+      .gram-adj-tbl tr.k-gen th { background: rgba(168, 85, 247, 0.14); color: #7e22ce; }
+      [data-theme='dark'] .gram-adj-tbl tr.k-nom th { color: #93c5fd; }
+      [data-theme='dark'] .gram-adj-tbl tr.k-akk th { color: #fca5a5; }
+      [data-theme='dark'] .gram-adj-tbl tr.k-dat th { color: #86efac; }
+      [data-theme='dark'] .gram-adj-tbl tr.k-gen th { color: #d8b4fe; }
+      .gram-adj-ex {
+        margin-top: 8px;
+        font-family: var(--font-de);
+        font-size: 12.5px;
+        direction: ltr;
+        text-align: left;
+        color: var(--mut);
+        line-height: 1.55;
+      }
+      .gram-foot {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 10px 18px;
+        border-top: 1px solid var(--line);
+        background: var(--card);
+      }
+      /* Comprehensive Error Quiz (Compact Grid + Sticky Header & Footer) */
+      .dquiz-wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding-bottom: 14px;
+      }
+      .dquiz-sticky-top {
+        position: sticky;
+        top: 52px;
+        z-index: 18;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 10px 14px;
+        margin-bottom: 10px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      }
+      [data-theme='dark'] .dquiz-sticky-top {
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+      }
+      .dquiz-ctx {
+        font-family: var(--font-de);
+        direction: ltr;
+        text-align: left;
+        font-size: 15px;
+        line-height: 1.62;
+        padding: 9px 13px;
+        margin-top: 8px;
+        border-radius: 10px;
+        background: var(--card-alt);
+        border: 1px solid var(--line-strong);
+        border-inline-start: 4px solid var(--acc);
+        color: var(--ink);
+        unicode-bidi: plaintext;
+      }
+      .dquiz-ctx.is-passage {
+        max-height: 165px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+      .dquiz-sticky-foot {
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+        padding: 10px 16px;
+        background: var(--card);
+        border: 1px solid var(--line-strong);
+        border-top: 2px solid var(--acc);
+        border-radius: 14px;
+        box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+      }
+      [data-theme='dark'] .dquiz-sticky-foot {
+        box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.4);
+      }
+      .dquiz-blank {
+        display: inline-block;
+        padding: 1px 10px;
+        margin-inline: 2px;
+        border-radius: 8px;
+        background: #fef08a;
+        border: 2px solid #eab308;
+        color: #0f172a;
+        font-weight: 800;
+        font-size: 14.5px;
+      }
+      [data-theme='dark'] .dquiz-blank {
+        background: rgba(250, 204, 21, 0.25);
+        border-color: #facc15;
+        color: #fef9c3;
+      }
+      .dquiz-blank-other {
+        display: inline-block;
+        padding: 0 5px;
+        border-radius: 5px;
+        background: var(--bg-soft);
+        color: var(--mut);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .dquiz-opts-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .dquiz-opts-grid.is-long {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      @media (max-width: 860px) {
+        .dquiz-opts-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .dquiz-opts-grid.is-long {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 520px) {
+        .dquiz-opts-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .dquiz-opts-grid .daily-quiz-opt {
+        margin: 0;
+        padding: 9px 11px;
+        font-size: 14px;
+        line-height: 1.42;
+        border-radius: 10px;
+        direction: ltr;
+        text-align: left;
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        min-height: 0;
+        height: 100%;
+      }
+      .dquiz-opts-grid.is-long .daily-quiz-opt {
+        padding: 10px 12px;
+        font-size: 13.5px;
+        line-height: 1.45;
+      }
+      .vc-pop-retry {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--mut);
+      }
+      .vc-pop-retry a {
+        color: var(--acc);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .vc-pop-retry a:hover {
+        text-decoration: underline;
+      }
+      body.is-exam .col.t .de,
+      body.is-exam .col.q .opt,
+      body.is-exam .col.q label.opt,
+      .opt-txt,
+      .drop-slot .de {
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      body.is-exam .col.q .opt input[type='radio'] {
+        margin-top: 0;
+        width: 15px;
+        height: 15px;
+      }
+      body.is-exam .exam-foot {
+        padding: 9px 16px calc(9px + env(safe-area-inset-bottom));
+        border-top: 1px solid #e2e8e6;
+        background: var(--card);
+        box-shadow: 0 -1px 4px rgba(15, 23, 42, 0.04);
+      }
+      [data-theme='dark'] body.is-exam .exam-foot {
+        border-top-color: var(--line);
+      }
+      @media (max-width: 860px) {
+        body.is-exam .bar-row {
+          flex-wrap: wrap;
+        }
+        body.is-exam .split {
+          grid-template-columns: minmax(0, 1fr);
+          overflow-y: auto;
+          padding: 10px 10px 16px;
+          gap: 10px;
+        }
+        body.is-exam .col {
+          overflow: visible;
+          padding: 12px;
+        }
+      }
+      .sync-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        min-height: 0;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: var(--card-alt);
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex: none;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .sync-badge:hover {
+        border-color: var(--acc);
+      }
+      .sync-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex: none;
+        background: #94a3b8;
+      }
+      .sync-badge.is-ok .sync-dot {
+        background: #22c55e;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+      }
+      .sync-badge.is-sync .sync-dot {
+        background: #eab308;
+        box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.22);
+      }
+      .sync-badge.is-off .sync-dot {
+        background: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+      }
+      @media (max-width: 640px) {
+        .sync-badge .sync-lbl {
+          display: none;
+        }
+        .sync-badge {
+          padding: 5px 8px;
+        }
+      }
     </style>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   </head>
   <body>
     <header>
       <div class="hdr-top">
         <span class="brand"><span class="brand-mark">B2</span><span class="brand-text">مدرب telc B2</span></span>
+        <button type="button" id="sync-badge" class="sync-badge is-off" data-a="syncNow" title="حالة المزامنة السحابية — اضغط للمزامنة اليدوية"><span class="sync-dot" aria-hidden="true"></span><span class="sync-lbl">أوفلاين</span></button>
         <nav class="row tight scrollx" id="nav" aria-label="التنقل الرئيسي"></nav>
       </div>
       <div id="msg" role="status" aria-live="polite"></div>
@@ -7858,7 +9231,7 @@
           },
           "answers": [
             "l",
-            "x",
+            "j",
             "a",
             "h",
             "x",
@@ -7866,7 +9239,7 @@
             "d",
             "i",
             "e",
-            "f"
+            "x"
           ]
         }
       ],
@@ -7877,8 +9250,8 @@
           "rule": "Situation 11"
         },
         {
-          "evidence": "",
-          "why": "النص J يتحدث عن أضرار العواصف على المنازل والتأمين ضدها، وليس عن الإجراءات عند تلف سيارة بسبب عاصفة.",
+          "evidence": "Was tun, wenn doch ein Schaden auftritt? Das Vorgehen im Schadensfall erklären wir hier.",
+          "why": "وفق مفتاح الإجابات الرسمي (PDF): الإجابة الصحيحة للموقف 12 هي J (شرح كيفية التصرف عند حدوث أضرار العاصفة).",
           "rule": "Situation 12"
         },
         {
@@ -7917,8 +9290,8 @@
           "rule": "Situation 19"
         },
         {
-          "evidence": "Ein Forscherteam zeigte nun, wie sich die Schlafkrankheit durch den Klimawandel weiter ausdehnen könnte.",
-          "why": "النص F يقدم معلومات ودراسة علمية حول تأثير تغير المناخ (Klimawandel) على انتشار مرض النوم الأفريقي.",
+          "evidence": "",
+          "why": "وفق مفتاح الإجابات الرسمي (PDF): الإجابة الصحيحة للموقف 20 هي X (النص F يركز على انتشار مرض النوم الأفريقي وليس معلومات عامة عن تغير المناخ).",
           "rule": "Situation 20"
         }
       ],
@@ -27534,6 +28907,7 @@
       const saveDaily = () => {
         try {
           localStorage.setItem(DAILY_KEY, JSON.stringify(dailyErrors));
+          if (typeof syncSchedulePush === 'function') syncSchedulePush();
           return true;
         } catch (e) {
           say('الحفظ المحلي للأخطاء اليومية غير متاح أو ممتلئ.', 'no');
@@ -27610,11 +28984,14 @@
           const b = get(it.modelId);
           if (!b) continue;
           const v = it.variant || 0;
-          if (!qList(b.x, v)[it.questionIndex]) continue;
+          const qObj = qList(b.x, v)[it.questionIndex];
+          if (!qObj) continue;
           const k = `${it.modelId}|${v}|${it.questionIndex}`;
           if (seen.has(k)) continue;
           seen.add(k);
-          unique.push(it);
+          // Always sync correctChoice/evidence/why with live BANK in case an answer key was corrected after logging
+          const liveAns = ans(b.x, v, it.questionIndex);
+          unique.push(liveAns ? { ...it, correctChoice: liveAns, evidence: qObj.evidence ?? it.evidence, why: qObj.why ?? it.why } : it);
         }
         if (!unique.length) {
           toast('لا توجد أسئلة صالحة للاختبار حالياً.', 'warn');
@@ -27696,6 +29073,7 @@
         try {
           P.dataVer = DATA_VERSION;
           localStorage.setItem(KEY, JSON.stringify(P));
+          if (typeof syncSchedulePush === 'function') syncSchedulePush();
           return true;
         } catch (e) {
           say('الحفظ المحلي غير متاح أو ممتلئ؛ صدّر بياناتك قبل الإغلاق.', 'no');
@@ -28019,6 +29397,71 @@
         return h;
       }
 
+      let hintOpen = {};
+      const DE_STOPWORDS = new Set([
+        'der','die','das','den','dem','des','ein','eine','einer','einem','einen','eines',
+        'und','oder','aber','doch','denn','sondern','ist','sind','war','waren','wird','werden',
+        'wurde','wurden','hat','haben','hatte','hatten','kann','können','konnte','muss','müssen',
+        'soll','sollen','will','wollen','darf','dürfen','mag','mögen','von','vom','zum','zur',
+        'für','mit','auf','aus','bei','nach','über','unter','vor','durch','ohne','um','als','wie',
+        'dass','wenn','weil','obwohl','auch','noch','schon','sehr','mehr','nicht','nur','man',
+        'sich','wir','sie','ihr','ihre','ihren','ihrem','sein','seine','seinen','seinem','ich',
+        'du','es','er','uns','euch','diese','dieser','dieses','diesem','diesen','kein','keine',
+        'keinen','keinem','ins','ans','aufs','im','in','an','am','so','da','zu','bis','was','wer',
+        'wo','wann','warum','hier','dort','dann','immer','oft','nie','alle','alles','viel','viele',
+        'gibt','geben','geht','gehen','macht','machen','kommt','kommen','sagt','sagen','schon',
+        'immer','etwas','nichts','wieder','gegen','zwischen','seit','während','wegen','trotz'
+      ]);
+      function hintTokens(txt) {
+        return String(txt || '')
+          .toLowerCase()
+          .replace(/[^a-zäöüß0-9\s-]/g, ' ')
+          .split(/[\s-]+/)
+          .filter((w) => w.length >= 4 && !DE_STOPWORDS.has(w));
+      }
+      function getHintSentences(b, i) {
+        const x = b.x, s = st(b.id), ql = qList(x, s.v), q = ql[i] || {};
+        const pTxt = String(pList(x, s.v)[i] || '').trim();
+        if (!pTxt) return [];
+        const sents = pTxt.split(/(?<=[.!?])\s+/).map((t) => t.trim()).filter((t) => t.length >= 12);
+        if (!sents.length) return [pTxt];
+        // Build keyword list from custom hint/keywords first, else from target answer text (never exposed!)
+        let kw = [];
+        if (Array.isArray(q.keywords) && q.keywords.length) {
+          kw = q.keywords.flatMap(hintTokens);
+        } else {
+          const correctKey = ans(x, s.v, i);
+          const optEntry = opts(x, s.v, i).find(([k]) => k == correctKey);
+          if (optEntry && optEntry[1]) kw = hintTokens(optEntry[1]);
+        }
+        if (!kw.length) return [sents[0]];
+        const scored = sents.map((sent, idx) => {
+          const words = hintTokens(sent);
+          let score = 0;
+          for (const k of kw) {
+            const k5 = k.slice(0, 5);
+            const k4 = k.slice(0, 4);
+            if (words.includes(k)) score += 3;
+            else if (k5.length >= 5 && words.some((w) => w.startsWith(k5) || k.startsWith(w.slice(0, 5)))) score += 2;
+            else if (k4.length >= 4 && words.some((w) => w.startsWith(k4))) score += 1;
+          }
+          return { sent, idx, score };
+        });
+        const best = scored.filter((o) => o.score > 0).sort((a, b) => b.score - a.score || a.idx - b.idx).slice(0, 2);
+        if (!best.length) return [sents[0]];
+        return best.map((o) => o.sent);
+      }
+      function applyHintToHtml(escapedHtml, hintSents) {
+        let out = escapedHtml;
+        for (const sent of hintSents) {
+          const target = esc(sent);
+          if (target && out.includes(target)) {
+            out = out.replace(target, `<mark class="hint-mark">${target}</mark>`);
+          }
+        }
+        return out;
+      }
+
       function textCol(b) {
         const x = b.x,
           s = st(b.id),
@@ -28026,10 +29469,15 @@
           ql = qList(x, s.v);
         if (matching(x))
           return ql
-            .map(
-              (q, i) =>
-                `<div class="box ${i == act ? 'act' : ''}" data-a="act" data-i="${i}"><div class="row between tight" style="margin-bottom:6px;"><span class="badge acc">${x.part == 'LV3' ? 'موقف ' + (11 + i) : 'نص ' + (i + 1)}</span>${s.a[i] ? `<span class="badge ok">✓ ${esc(s.a[i])}</span>` : '<span class="badge">بلا حل</span>'}</div>${ctl(b, i, 'pick')}<div class="de"><p>${hl(b, p[i] || '(النص ناقص)')}</p></div>${feedback(b, i)}</div>`,
-            )
+            .map((q, i) => {
+              const hKey = b.id + '#' + s.v + '#' + i;
+              const hOn = Boolean(hintOpen[hKey]);
+              const hSents = hOn ? getHintSentences(b, i) : [];
+              const rawHtml = hl(b, p[i] || '(النص ناقص)');
+              const finalHtml = hOn && hSents.length ? applyHintToHtml(rawHtml, hSents) : rawHtml;
+              const hintNote = q.hint ? esc(q.hint) : 'ركّز على الجملة المظللة لفهم الفكرة الرئيسية للنص.';
+              return `<div class="box drop-slot ${i == act ? 'act' : ''}" data-i="${i}" data-drop="${i}"><div class="row between tight" style="margin-bottom:6px;"><span class="badge acc">${x.part == 'LV3' ? 'موقف ' + (11 + i) : 'نص ' + (i + 1)}</span><div class="row tight">${s.a[i] ? `<span class="badge ok">✓ ${esc(s.a[i])}</span>${!s.done ? `<button type="button" class="slot-clear-btn" data-a="clearSlot" data-i="${i}" title="إزالة الاختيار" aria-label="إزالة الاختيار">×</button>` : ''}` : '<span class="badge">اسحب عنواناً أو اختر من القائمة</span>'}</div></div>${ctl(b, i, 'pick')}<div class="de"><p>${finalHtml}</p></div>${hOn ? `<div class="hint-box">💡 ${hintNote}</div>` : ''}<div class="hint-footer"><button type="button" class="hint-btn ${hOn ? 'on' : ''}" data-a="toggleHint" data-k="${esc(hKey)}">${hOn ? 'إخفاء التلميح' : '💡 تلميح'}</button></div>${feedback(b, i)}</div>`;
+            })
             .join('');
         return (
           '<div class="box de">' +
@@ -28059,11 +29507,11 @@
           const all = new Map();
           ql.forEach((q, i) => opts(x, s.v, i).forEach((o) => all.set(...o)));
           return (
-            `<div class="box" style="padding:10px 12px;margin-bottom:8px;"><small>حدد ${x.part == 'LV3' ? 'الموقف' : 'النص'} (الحالي: <b>${qNum(x, act)}</b>) ثم اضغط على ${x.part == 'LV1' ? 'العنوان' : 'الإعلان'} المناسب.</small></div>` +
+            `<div class="box" style="padding:10px 12px;margin-bottom:8px;"><small>اسحب ${x.part == 'LV1' ? 'العنوان' : 'الإعلان'} من المقبض <b>⋮⋮</b> وأفلته على ${x.part == 'LV3' ? 'الموقف' : 'النص'}، أو اختر من القائمة المنسدلة داخل كل نص. يمكنك تظليل أي نص للترجمة بحرية.</small></div>` +
             [...all]
               .map(([k, t]) => {
                 const u = usedBy(x, s, k);
-                return `<button type="button" class="opt de ${u.includes(act) ? 'sel' : u.length && k != 'x' ? 'used' : ''}" data-a="assign" data-k="${esc(k)}" ${s.done ? 'disabled' : ''}><b>${esc(k)})</b><span>${esc(t)}${u.length ? ` <b>✓ ${u.map((i) => qNum(x, i)).join(', ')}</b>` : ''}</span></button>`;
+                return `<div class="opt de opt-row ${s.done ? '' : 'is-draggable'} ${u.length && k != 'x' ? 'used' : ''}">${s.done ? '' : `<span class="drag-handle" draggable="true" data-drag-k="${esc(k)}" title="اسحب لوضع العنوان على النص" aria-hidden="true">⋮⋮</span>`}<b>${esc(k)})</b><span class="opt-txt">${esc(t)}${u.length ? ` <b>✓ ${u.map((i) => qNum(x, i)).join(', ')}</b>` : ''}</span><button type="button" class="opt-tr-btn" data-a="vcOptTr" data-txt="${esc(t)}" title="ترجمة وتعريف فوري">文A</button></div>`;
               })
               .join('')
           );
@@ -28086,13 +29534,13 @@
                 showAr = isHV && Boolean(q.ar) && (autoAr || arOpen[arKey]);
               return `<div class="box ${i == act ? 'act' : ''}" data-a="act" data-i="${i}">` +
               (isSB(x)
-                ? `<div class="row between tight" style="margin-bottom:6px;"><b>الفراغ ${qNum(x, i)}</b>${s.a[i] ? `<span class="badge acc">${esc(s.a[i])}</span>` : ''}</div>${ctl(b, i, 'pick')}`
+                ? `<div class="row between tight" style="margin-bottom:6px;"><div class="row tight"><b>الفراغ ${qNum(x, i)}</b>${x.part === 'SB1' ? `<button type="button" class="gram-btn" data-a="openGrammar" data-i="${i}" title="مقارنة قواعد اختيارات السؤال ${qNum(x, i)}">📖 القواعد</button>` : ''}</div>${s.a[i] ? `<span class="badge acc">${esc(s.a[i])}</span>` : ''}</div>${ctl(b, i, 'pick')}`
                 : `<div class="row between tight" style="margin-bottom:6px;"><div class="de" style="font-weight:600;flex:1;">${isHV ? `${qNum(x, i)}. ` : ''}${esc(q.prompt || qNum(x, i))}</div>${isHV && q.ar && !autoAr ? `<button type="button" class="sm ghost" data-a="toggleAr" data-i="${i}">${arOpen[arKey] ? 'إخفاء الترجمة' : 'إظهار الترجمة'}</button>` : ''}</div>` +
                   (showAr ? `<div class="hv-ar" dir="rtl">${esc(q.ar)}</div>` : '') +
                   opts(x, s.v, i)
                     .map(
                       ([k, t]) =>
-                        `<label class="opt de"><input type="radio" name="q${i}" value="${esc(k)}" data-pick="${i}" ${s.a[i] == k ? 'checked' : ''} ${s.done ? 'disabled' : ''}><span><b>${esc(k)})</b> ${esc(t)}</span></label>`,
+                        `<label class="opt de opt-row"><input type="radio" name="q${i}" value="${esc(k)}" data-pick="${i}" ${s.a[i] == k ? 'checked' : ''} ${s.done ? 'disabled' : ''}><span class="opt-txt"><b>${esc(k)})</b> ${esc(t)}</span><button type="button" class="opt-tr-btn" data-a="vcOptTr" data-txt="${esc(t)}" title="ترجمة وتعريف فوري">文A</button></label>`,
                     )
                     .join('')) +
               feedback(b, i) +
@@ -28132,33 +29580,69 @@
           score += `<span class="badge ${gp >= 60 ? 'ok' : 'no'}">الامتحان: ${g}/${m} (${gp}%)</span>`;
         }
         const hasNote = Boolean(P.notes[b.id]?.trim());
-        return `<div class="bar"><div class="bar-rows"><div class="bar-row">${parts()
-          .map(
-            (p) =>
-              `<button type="button" class="sm ${p == x.part ? 'on' : ''}" data-a="part" data-p="${p}">${p}</button>`,
-          )
-          .join('')}
-          <button type="button" class="sm" data-a="open" data-id="${esc(list[n - 1] || '')}" ${n > 0 ? '' : 'disabled'}>السابق</button>
-          <select data-jump aria-label="اختر نموذجاً" style="max-width:15.5rem;">${list.map((id, k) => {
-            const mx = get(id).x;
-            return `<option value="${esc(id)}" ${id == cur ? 'selected' : ''}>${id in P.best ? '✓ ' : ''}${k + 1}. ${esc(mx.name)}${mx.page ? ` (ص${mx.page})` : ''}</option>`;
-          }).join('')}</select>
-          <button type="button" class="sm" data-a="open" data-id="${esc(list[n + 1] || '')}" ${n < list.length - 1 ? '' : 'disabled'}>التالي</button>
-          ${pg ? `<span class="badge" title="رقم الصفحة في ملف PDF">ص${esc(pg)}</span>` : ''}</div><div class="bar-row">
-          ${x.variants?.length > 1 ? x.variants.map((o, k) => `<button type="button" class="sm ${k == s.v ? 'on' : ''}" data-a="var" data-i="${k}">${esc(o.label)}</button>`).join('') : ''}
-          <span class="mode-sw" role="group" aria-label="وضع الحل"><button type="button" class="${studyMode === 'practice' ? 'on' : ''}" data-a="mode" data-m="practice" title="عرض التصحيح فوراً بعد كل إجابة">تدريب</button><button type="button" class="${studyMode === 'exam' ? 'on' : ''}" data-a="mode" data-m="exam" title="إخفاء التصحيح حتى الضغط على صحّح">امتحان</button></span>
-          ${['LV1', 'LV2', 'LV3'].includes(x.part) ? `<button type="button" class="sm ${hlMode ? 'on' : ''}" data-a="hlmode" title="تفعيل قلم التظليل: حدد نصاً لتظليله أو اضغط على التظليل لإزالته">🖍️ تظليل</button>${P.hl[b.id + '#' + s.v]?.length ? `<button type="button" class="sm ghost" data-a="clearhl" title="مسح التظليل">مسح التظليل</button>` : ''}` : ''}
-          ${!timer ? `<span id="stimer" class="sec-timer ${secLeft <= 120 ? (secLeft === 0 ? 'is-zero' : 'is-warn') : ''}">${fmtSec(secLeft)}</span><button type="button" class="sm ${secRunning ? 'on' : ''}" data-a="sectoggle" title="تشغيل/إيقاف المؤقت">${secRunning ? '⏸ إيقاف' : '⏱ مؤقت'}</button><button type="button" class="sm ghost" data-a="secreset" title="إعادة ضبط المؤقت">↺</button>` : ''}
-          <button type="button" class="sm ghost" data-a="font" data-d="-1" title="تصغير الخط">A-</button>
-          <button type="button" class="sm ghost" data-a="font" data-d="1" title="تكبير الخط">A+</button>
-          <span class="q-progress">${answered}/${ql.length}</span>
-          ${s.done ? `<button type="button" class="sm" data-a="redo">أعد الحل</button>` : `<button type="button" class="sm main" data-a="finish">صحّح</button>`}
-          ${timer ? `<bdi id="t">${clock()}</bdi>` : ''}${score}</div></div>${x.note ? `<div class="bar-note">${esc(x.note)}</div>` : ''}</div>
-          <div class="split ${x.part[0] === 'H' ? 'is-hv' : ''} ${hlMode ? 'hl-active' : ''}" data-p="${pane}"><section class="col t" data-s="t">${textCol(b)}</section><section class="col q" data-s="q">${qCol(b)}</section></div>
-          ${x.part[0] === 'H' ? '' : `<button type="button" class="fab-jump" data-a="jumpPane" aria-label="تبديل سريع بين النص والأسئلة">${pane === 'text' ? '↓ الأسئلة' : '↑ النص'}</button>`}
-          <button type="button" class="fab-notes" data-a="toggleNotes" title="ملاحظاتي على النموذج" aria-label="ملاحظاتي على النموذج">📝${hasNote ? '<span class="fab-notes-dot"></span>' : ''}</button>
+        return `<div class="exam-shell">
+          <div class="bar"><div class="bar-rows">
+            <div class="bar-row" style="justify-content:space-between;gap:8px;">
+              <div class="row tight" style="flex-wrap:nowrap;gap:6px;min-width:0;">
+                <button type="button" class="sm" data-a="view" data-v="bank" title="العودة للمكتبة">← المكتبة</button>
+                <span class="badge acc">${esc(x.part)} #${n + 1}${pg ? ` · ص${esc(pg)}` : ''}</span>
+                <select data-jump aria-label="اختر نموذجاً" style="max-width:15rem;padding:4px 8px;font-size:12.5px;">${list.map((id, k) => {
+                  const mx = get(id).x;
+                  return `<option value="${esc(id)}" ${id == cur ? 'selected' : ''}>${id in P.best ? '✓ ' : ''}${k + 1}. ${esc(mx.name)}${mx.page ? ` (ص${mx.page})` : ''}</option>`;
+                }).join('')}</select>
+                ${x.variants?.length > 1 ? x.variants.map((o, k) => `<button type="button" class="sm ${k == s.v ? 'on' : ''}" data-a="var" data-i="${k}">${esc(o.label)}</button>`).join('') : ''}
+              </div>
+              <div class="row tight" style="flex-wrap:nowrap;gap:6px;flex:none;">
+                <span class="mode-sw" role="group" aria-label="وضع الحل"><button type="button" class="${studyMode === 'practice' ? 'on' : ''}" data-a="mode" data-m="practice" title="عرض التصحيح فوراً بعد كل إجابة">تدريب</button><button type="button" class="${studyMode === 'exam' ? 'on' : ''}" data-a="mode" data-m="exam" title="إخفاء التصحيح حتى الضغط على صحّح">امتحان</button></span>
+                ${['LV1', 'LV2', 'LV3'].includes(x.part) ? `<button type="button" class="sm ${hlMode ? 'on' : ''}" data-a="hlmode" title="تفعيل قلم التظليل">🖍️</button>${P.hl[b.id + '#' + s.v]?.length ? `<button type="button" class="sm ghost" data-a="clearhl" title="مسح التظليل">✕</button>` : ''}` : ''}
+                ${!timer ? `<span id="stimer" class="sec-timer ${secLeft <= 120 ? (secLeft === 0 ? 'is-zero' : 'is-warn') : ''}">${fmtSec(secLeft)}</span><button type="button" class="sm ${secRunning ? 'on' : ''}" data-a="sectoggle" title="تشغيل/إيقاف المؤقت">${secRunning ? '⏸' : '⏱'}</button><button type="button" class="sm ghost" data-a="secreset" title="إعادة ضبط المؤقت">↺</button>` : `<bdi id="t" class="sec-timer">${clock()}</bdi>`}
+                <button type="button" class="sm ghost" data-a="font" data-d="-1" title="تصغير الخط">A-</button>
+                <button type="button" class="sm ghost" data-a="font" data-d="1" title="تكبير الخط">A+</button>
+                <button type="button" class="sm" data-a="toggleNotes" title="ملاحظاتي على النموذج">📝${hasNote ? ' •' : ''}</button>
+                <span class="q-progress">${answered}/${ql.length}</span>
+              </div>
+            </div>
+          </div>${x.note ? `<div class="bar-note">${esc(x.note)}</div>` : ''}</div>
+          ${s.done ? (() => {
+            const items = ql.map((_, i) => {
+              const corr = String(ans(x, s.v, i) || '').toUpperCase();
+              const ok = s.a[i] == ans(x, s.v, i);
+              const lbl = matching(x) ? (x.part == 'LV3' ? (11 + i) : (i + 1)) : qNum(x, i);
+              return { lbl, corr, ok };
+            });
+            const copyStr = items.map((it) => `${it.lbl}: ${it.corr}`).join('  |  ');
+            return `<div class="ans-key-bar" role="region" aria-label="مفتاح الحل النموذجي">
+              <div class="row tight" style="flex-wrap:wrap;gap:8px;">
+                <span style="font-size:12.5px;font-weight:700;color:var(--mut);">مفتاح الحل:</span>
+                <div class="ans-key-items">${items.map((it, idx) => `${idx ? '<span class="ans-key-sep">|</span>' : ''}<span class="ans-key-chip ${it.ok ? 'is-ok' : 'is-wrong'}" title="${it.ok ? 'إجابة صحيحة' : 'إجابة خاطئة'}">${esc(String(it.lbl))}: ${esc(it.corr)}</span>`).join('')}</div>
+              </div>
+              <button type="button" class="sm" data-a="copyKey" data-txt="${esc(copyStr)}">نسخ الحل 📋</button>
+            </div>`;
+          })() : ''}
+
+          <div class="split ${x.part[0] === 'H' ? 'is-hv' : ''} ${hlMode ? 'hl-active' : ''}" data-p="${pane}">
+            <section class="col t" data-s="t">${textCol(b)}</section>
+            <section class="col q" data-s="q">${qCol(b)}</section>
+          </div>
+
+          <footer class="exam-foot" aria-label="التنقل والتحقق من الإجابات">
+            <div class="exam-foot-grp">
+              <button type="button" class="sm" data-a="open" data-id="${esc(list[n - 1] || '')}" ${n > 0 ? '' : 'disabled'}>السابق →</button>
+              <button type="button" class="sm" data-a="redo">↺ إعادة</button>
+              ${x.part[0] === 'H' ? '' : `<button type="button" class="sm tabs-mobile-btn" data-a="jumpPane" style="display:none;">${pane === 'text' ? '↓ الأسئلة' : '↑ النص'}</button>`}
+            </div>
+            <div class="exam-foot-grp">
+              ${score}
+              ${s.done
+                ? `<button type="button" class="sm" data-a="redo">أعد الحل</button>`
+                : `<button type="button" class="sm main" data-a="finish">✓ التحقق من الإجابات</button>`}
+              <button type="button" class="sm main" data-a="open" data-id="${esc(list[n + 1] || '')}" ${n < list.length - 1 ? '' : 'disabled'}>← التالي</button>
+            </div>
+          </footer>
+
           ${notesOpen ? `<div class="notes-backdrop" data-a="closeNotes"><div class="notes-drawer" role="dialog" aria-label="ملاحظاتي على النموذج"><div class="notes-drawer-hdr"><span>📝 ملاحظاتي على النموذج</span><button type="button" class="sm ghost" data-a="toggleNotes" aria-label="إغلاق">×</button></div><div class="notes-body"><textarea dir="rtl" data-note="${esc(b.id)}" rows="8" placeholder="اكتب ملاحظاتك أو مفرداتك هنا... وتُضاف أخطاؤك تلقائياً عند الحل.">${esc(P.notes[b.id] || '')}</textarea><div class="row between tight" style="margin-top:6px;"><small>يُحفظ تلقائياً في المتصفح</small><button type="button" class="sm danger" data-a="clearNote" data-id="${esc(b.id)}" ${P.notes[b.id] ? '' : 'disabled'}>مسح</button></div></div></div></div>` : ''}
-          <div class="tabs">${x.part[0] === 'H' ? '' : `<button type="button" class="${pane == 'text' ? 'on' : ''}" data-a="pane" data-p="text">النص</button><button type="button" class="${pane == 'q' ? 'on' : ''}" data-a="pane" data-p="q">${matching(x) ? (x.part == 'LV1' ? 'العناوين' : 'الإعلانات') : 'الأسئلة'}</button>`}<button type="button" data-a="view" data-v="bank">النماذج</button></div>`;
+          <div class="tabs">${x.part[0] === 'H' ? '' : `<button type="button" class="${pane == 'text' ? 'on' : ''}" data-a="pane" data-p="text">النص</button><button type="button" class="${pane == 'q' ? 'on' : ''}" data-a="pane" data-p="q">${matching(x) ? (x.part == 'LV1' ? 'العناوين' : 'الإعلانات') : 'الأسئلة'}</button>`}<button type="button" data-a="view" data-v="bank">النماذج</button></div>
+        </div>`;
       }
 
       function bankView() {
@@ -28267,39 +29751,41 @@
             : ''}
         </div>
 
-        <div class="bank-list-hdr">
-          <h3><span>${activeMeta.title}</span><span class="badge acc">${filtered.length} نموذج</span></h3>
-          <span class="badge ${pctAll === 100 ? 'ok' : ''}">إنجاز القسم: ${solvedCount}/${list.length} (${pctAll}%)</span>
-        </div>
+        <section id="bank-models-panel" class="bank-section-panel" style="--sec-color:${activeMeta.color || '#0F766E'};">
+          <div class="bank-list-hdr">
+            <h3><span>${activeMeta.title}</span><span class="badge acc">${filtered.length} نموذج</span></h3>
+            <span class="badge ${pctAll === 100 ? 'ok' : ''}">إنجاز القسم: ${solvedCount}/${list.length} (${pctAll}%)</span>
+          </div>
 
-        <div class="bank-grid">
-          ${filtered.length
-            ? filtered
-                .map((b) => {
-                  const idx = list.indexOf(b) + 1;
-                  const best = P.best[b.id];
-                  const probs = problems(b).length;
-                  const isSolved = best != null;
-                  return `<div class="box bank-card">
-                    <div>
-                      <div class="row between tight" style="margin-bottom:8px;">
-                        <span class="badge acc">${b.x.part} #${idx}${b.x.page ? ' · ص' + b.x.page : ''}</span>
-                        <div class="row tight">
-                          ${(b.x.variants?.length || 0) > 1 ? `<span class="badge acc">${b.x.variants.length} نسخ</span>` : ''}${b.isCustom ? '<span class="badge warn">مخصص</span>' : ''}
-                          ${probs ? `<span class="badge no">${probs} ملاحظة</span>` : ''}
-                          ${isSolved ? `<span class="badge ok">✓ ${best}%</span>` : '<span class="badge">جديد</span>'}
+          <div class="bank-grid">
+            ${filtered.length
+              ? filtered
+                  .map((b) => {
+                    const idx = list.indexOf(b) + 1;
+                    const best = P.best[b.id];
+                    const probs = problems(b).length;
+                    const isSolved = best != null;
+                    return `<div class="box bank-card">
+                      <div>
+                        <div class="row between tight" style="margin-bottom:8px;">
+                          <span class="badge acc">${b.x.part} #${idx}${b.x.page ? ' · ص' + b.x.page : ''}</span>
+                          <div class="row tight">
+                            ${(b.x.variants?.length || 0) > 1 ? `<span class="badge acc">${b.x.variants.length} نسخ</span>` : ''}${b.isCustom ? '<span class="badge warn">مخصص</span>' : ''}
+                            ${probs ? `<span class="badge no">${probs} ملاحظة</span>` : ''}
+                            ${isSolved ? `<span class="badge ok">✓ ${best}%</span>` : '<span class="badge">جديد</span>'}
+                          </div>
                         </div>
+                        <button type="button" class="open-btn" data-a="open" data-id="${esc(b.id)}"><bdi>${esc(b.x.name)}</bdi></button>
                       </div>
-                      <button type="button" class="open-btn" data-a="open" data-id="${esc(b.id)}"><bdi>${esc(b.x.name)}</bdi></button>
-                    </div>
-                    <div class="bank-card-foot">
-                      <button type="button" class="sm ${isSolved ? '' : 'btn-start'}" data-a="open" data-id="${esc(b.id)}">${isSolved ? 'مراجعة' : 'ابدأ'}</button>
-                    </div>
-                  </div>`;
-                })
-                .join('')
-            : '<div class="box"><small>لا توجد نماذج مطابقة لبحثك أو التصفية الحالية.</small></div>'}
-        </div>
+                      <div class="bank-card-foot">
+                        <button type="button" class="sm ${isSolved ? '' : 'btn-start'}" data-a="open" data-id="${esc(b.id)}">${isSolved ? 'مراجعة' : 'ابدأ'}</button>
+                      </div>
+                    </div>`;
+                  })
+                  .join('')
+              : '<div class="box"><small>لا توجد نماذج مطابقة لبحثك أو التصفية الحالية.</small></div>'}
+          </div>
+        </section>
         <div class="box" style="margin-top:16px;">
           <div class="box-title">النسخ الاحتياطي ونقل البيانات</div>
           <div class="row">
@@ -28882,6 +30368,7 @@ ${rules}
       const saveSpeak = () => {
         try {
           localStorage.setItem(SPEAK_KEY, JSON.stringify(spState));
+          if (typeof syncSchedulePush === 'function') syncSchedulePush();
           return true;
         } catch (e) {
           say('الحفظ المحلي لتقدم Sprechen غير متاح.', 'no');
@@ -29216,37 +30703,62 @@ ${rules}
         const answered = chosen !== undefined;
         const isOk = chosen === it.correctChoice;
         const liveErr = dailyErrors.find((e) => e.id === it.id);
-        const contextText = x
-          ? matching(x)
-            ? pList(x, v)[it.questionIndex] || ''
-            : q.prompt || q.question || ''
-          : '';
-        return `<div>
-          <div class="card" style="padding:14px 16px;margin-bottom:12px;">
-            <div class="row between tight">
-              <div><b>${esc(dq.title)}</b> <span class="badge acc">سؤال ${dq.idx + 1} من ${total}</span></div>
+        const buildQuizContext = () => {
+          if (!x) return '';
+          const paras = pList(x, v);
+          if (isSB(x)) {
+            const targetNum = (x.part === 'SB1' ? 21 : 31) + it.questionIndex;
+            const gapRe = new RegExp(`___\\s*(\\d\\d)\\s*___|\\\\?\\[(\\d\\d)\\\\?\\]|\\((\\d\\d)\\)\\s*_+`, 'g');
+            const numRe = new RegExp(`___\\s*${targetNum}\\s*___|\\\\?\\[${targetNum}\\\\?\\]|\\(${targetNum}\\)\\s*_+`);
+            const hitPara = paras.find((p) => numRe.test(String(p || ''))) || paras.join(' ');
+            if (!hitPara) return '';
+            const highlighted = esc(hitPara).replace(gapRe, (m, a, c, d) => {
+              const g = Number(a || c || d);
+              if (g === targetNum) return `<span class="dquiz-blank">_____ [${g}] _____</span>`;
+              return `<span class="dquiz-blank-other">[${g}]</span>`;
+            });
+            return `<div class="dquiz-ctx">${highlighted}</div>`;
+          }
+          if (matching(x)) {
+            const txt = paras[it.questionIndex] || '';
+            return txt ? `<div class="dquiz-ctx">${esc(txt)}</div>` : '';
+          }
+          // LV2 / HV: show prompt + passage excerpt for LV2
+          const promptTxt = q.prompt || q.question || '';
+          const passHtml =
+            x.part === 'LV2' && paras.length
+              ? `<div class="dquiz-ctx is-passage" style="margin-bottom:8px;">${paras.map((p) => `<p style="margin:0 0 8px;">${esc(p)}</p>`).join('')}</div>`
+              : '';
+          const promptHtml = promptTxt
+            ? `<div class="dquiz-ctx" style="font-weight:600;">${esc(promptTxt)}</div>`
+            : '';
+          return passHtml + promptHtml;
+        };
+        const isLongOpts = optList.some(([, txt]) => String(txt || '').length > 48);
+        return `<div class="dquiz-wrap">
+          <div class="dquiz-sticky-top">
+            <div class="row between tight" style="flex-wrap:wrap;gap:6px;">
+              <div class="row tight" style="flex-wrap:wrap;gap:6px;">
+                <b>${esc(dq.title)}</b>
+                <span class="badge acc">سؤال ${dq.idx + 1} / ${total}</span>
+                <span class="badge">${esc(it.section)}</span>
+                ${it.variantLabel ? `<span class="badge">${esc(it.variantLabel)}</span>` : ''}
+                <span class="badge warn">${esc(it.label)}</span>
+                <span class="mut daily-bidi" style="font-size:12.5px;font-weight:600;">${esc(it.modelTitle)}</span>
+              </div>
               <div class="row tight">
                 <span class="badge ok">النتيجة: ${score} / ${total}</span>
                 <button type="button" class="sm" data-a="dquizClose">إنهاء</button>
               </div>
             </div>
-            <div style="margin-top:8px;height:6px;background:var(--bg-soft);border-radius:99px;overflow:hidden;">
+            <div style="margin-top:6px;height:4px;background:var(--bg-soft);border-radius:99px;overflow:hidden;">
               <div style="height:100%;width:${Math.round(((dq.idx + (answered ? 1 : 0)) / Math.max(1, total)) * 100)}%;background:var(--acc);transition:width .25s;"></div>
             </div>
+            ${buildQuizContext()}
           </div>
-          <div class="card" style="padding:16px;">
-            <div class="row tight" style="margin-bottom:10px;flex-wrap:wrap;">
-              <span class="badge">${esc(it.section)}</span>
-              ${it.variantLabel ? `<span class="badge acc">${esc(it.variantLabel)}</span>` : ''}
-              <span class="badge">${esc(it.label)}</span>
-              <span class="mut daily-bidi">${esc(it.modelTitle)}</span>
-            </div>
-            ${
-              contextText
-                ? `<div class="box daily-bidi" style="padding:12px;margin-bottom:12px;line-height:1.6;background:var(--card-alt);">${esc(contextText)}</div>`
-                : ''
-            }
-            <div>
+
+          <div class="card" style="padding:12px 14px;">
+            <div class="dquiz-opts-grid ${isLongOpts ? 'is-long' : ''}">
               ${optList
                 .map(([k, txt]) => {
                   let cls = 'daily-quiz-opt';
@@ -29254,31 +30766,40 @@ ${rules}
                     if (k === it.correctChoice) cls += ' is-right';
                     else if (k === chosen) cls += ' is-wrong';
                   }
-                  return `<button type="button" class="${cls}" ${answered ? 'disabled' : ''} data-a="dquizPick" data-k="${esc(k)}"><b>${esc(k)})</b> ${esc(txt)}</button>`;
+                  return `<button type="button" class="${cls}" ${answered ? 'disabled' : ''} data-a="dquizPick" data-k="${esc(k)}"><b>${esc(k)})</b> <span>${esc(txt)}</span></button>`;
                 })
                 .join('')}
             </div>
             ${
-              answered
+              answered && (q.evidence || it.evidence || q.why || it.why || q.rule || it.rule)
                 ? `<div class="daily-explain" style="margin-top:12px;">
-                    <div style="margin-bottom:4px;"><b>${isOk ? '✓ إجابة صحيحة!' : `✗ إجابة غير صحيحة — الحل الصح: ${esc(it.correctChoice)}`}</b></div>
                     ${q.evidence || it.evidence ? `<div><b>الدليل:</b> «${esc(q.evidence || it.evidence)}»</div>` : ''}
                     ${q.why || it.why ? `<div><b>الشرح:</b> ${esc(q.why || it.why)}</div>` : ''}
                     ${q.rule || it.rule ? `<div><b>القاعدة:</b> ${esc(q.rule || it.rule)}</div>` : ''}
-                  </div>
-                  <div class="row between" style="margin-top:14px;flex-wrap:wrap;gap:8px;">
-                    <div>
-                      ${
-                        isOk && liveErr && !liveErr.mastered
-                          ? `<button type="button" class="sm" style="border-color:var(--ok);color:var(--ok);" data-a="dmaster" data-id="${esc(it.id)}">إتقان ✓</button>`
-                          : liveErr?.mastered
-                            ? `<span class="badge ok">تم الإتقان ✓</span>`
-                            : ''
-                      }
-                    </div>
-                    <button type="button" class="main" data-a="dquizNext">${dq.idx + 1 < total ? 'السؤال التالي ←' : 'عرض النتيجة النهائية'}</button>
                   </div>`
                 : ''
+            }
+          </div>
+
+          <div class="dquiz-sticky-foot">
+            <div class="row tight" style="flex-wrap:wrap;gap:8px;">
+              ${
+                answered
+                  ? `<span class="badge ${isOk ? 'ok' : 'no'}" style="font-size:13px;padding:4px 11px;">${isOk ? `✓ إجابة صحيحة (${esc(String(it.correctChoice || '').toUpperCase())})` : `✗ خطأ — الحل الصح: ${esc(String(it.correctChoice || '').toUpperCase())}`}</span>
+                     ${
+                       isOk && liveErr && !liveErr.mastered
+                         ? `<button type="button" class="sm" style="border-color:var(--ok);color:var(--ok);" data-a="dmaster" data-id="${esc(it.id)}">إتقان ✓</button>`
+                         : liveErr?.mastered
+                           ? `<span class="badge ok">تم الإتقان ✓</span>`
+                           : ''
+                     }`
+                  : `<span class="mut" style="font-size:13px;">اختر إجابة للانتقال للسؤال التالي</span>`
+              }
+            </div>
+            ${
+              answered
+                ? `<button type="button" class="main" data-a="dquizNext">${dq.idx + 1 < total ? 'السؤال التالي ←' : 'عرض النتيجة النهائية'}</button>`
+                : `<button type="button" class="sm" data-a="dquizClose">إنهاء الاختبار</button>`
             }
           </div>
         </div>`;
@@ -29415,6 +30936,810 @@ ${rules}
         </div>`;
       }
 
+      /* ============================================================
+         Smart Vocabulary Notebook (Wortschatz) — key: telc_vocab_v1
+         ============================================================ */
+      const VOCAB_KEY = 'telc_vocab_v1';
+      let VOCAB = (() => {
+        try {
+          const raw = localStorage.getItem(VOCAB_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      })();
+      let vcTab = 'list'; // 'list' | 'flash' | 'quiz'
+      let vcSearch = '';
+      let vcSecFilter = 'ALL';
+      let vcEditId = null;
+      let vcFlashIdx = 0;
+      let vcFlashFlip = false;
+      let vcFlashOrder = [];
+      let vcQuizMode = 'ar'; // 'ar' | 'de' | 'cloze'
+      let vcQuiz = null; // { items, idx, answers, mode, done }
+      let vcPopState = null; // { word, ar, deDef, pos, sentence, source, section, loadingAr, loadingDe, errAr, errDe, rect }
+      let vcReqSeq = 0;
+
+      function saveVocab() {
+        try {
+          localStorage.setItem(VOCAB_KEY, JSON.stringify(VOCAB));
+          if (typeof syncSchedulePush === 'function') syncSchedulePush();
+          return true;
+        } catch (_) {
+          toast('تعذر حفظ دفتر المفردات في localStorage.', 'no');
+          return false;
+        }
+      }
+
+      function vcCleanHtml(html) {
+        if (!html) return '';
+        try {
+          const d = document.createElement('div');
+          d.innerHTML = String(html);
+          return (d.textContent || '').replace(/\s+/g, ' ').trim();
+        } catch (_) {
+          return String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+      }
+
+      function vcQuickLinks(word) {
+        const enc = encodeURIComponent(word);
+        return [
+          { label: 'Duden', url: `https://www.duden.de/suchen/dudenonline/${enc}` },
+          { label: 'DWDS', url: `https://www.dwds.de/wb/${enc}` },
+          { label: 'dict.cc', url: `https://www.dict.cc/?s=${enc}` },
+          { label: 'Google Translate', url: `https://translate.google.com/?sl=de&tl=ar&text=${enc}` },
+        ];
+      }
+
+      function vcExtractSentence(sel, word) {
+        try {
+          const node = sel?.anchorNode;
+          const el = node?.nodeType === 3 ? node.parentElement : node;
+          const full = (el?.closest?.('.de, .sp-read-body, .sp-turn-de, .sp-bullets li, .t3-phrase-de, .col.q')?.textContent || el?.textContent || '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (!full) return '';
+          const parts = full.split(/(?<=[.!?])\s+/);
+          const hit = parts.find((s) => s.toLowerCase().includes(word.toLowerCase()));
+          const out = (hit || full).trim();
+          return out.length > 260 ? out.slice(0, 257) + '…' : out;
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function vcContextInfo() {
+        if (view === 'exam' && cur && get(cur)) {
+          const b = get(cur);
+          const pg = b.x.page ? ` · ص${b.x.page}` : '';
+          return { section: b.x.part, source: `${b.x.part} · ${b.x.name}${pg}` };
+        }
+        if (view === 'speaking') {
+          const t = typeof SPEAKING_TOPICS !== 'undefined' ? SPEAKING_TOPICS.find((x) => x.id === spCurId) : null;
+          return { section: 'Sprechen', source: t ? `Sprechen #${t.num} · ${t.title}` : 'Sprechen' };
+        }
+        return { section: 'عام', source: 'مدرب telc B2' };
+      }
+
+      function vcSpeak(word) {
+        if (!word) return;
+        if (typeof ttsSupported === 'function' && !ttsSupported()) {
+          toast('المتصفح لا يدعم النطق الصوتي.', 'warn');
+          return;
+        }
+        try {
+          if (typeof ttsStop === 'function') ttsStop(true);
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(String(word));
+          u.lang = 'de-DE';
+          u.rate = 0.95;
+          const v = typeof ttsPickDeVoice === 'function' ? ttsPickDeVoice() : null;
+          if (v) u.voice = v;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      function vcChunkText(text, maxLen = 400) {
+        const clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return [];
+        if (clean.length <= maxLen) return [clean];
+        const sentences = clean.split(/(?<=[.!?])\s+/);
+        const chunks = [];
+        let curChunk = '';
+        const pushWords = (str) => {
+          const words = str.split(/\s+/);
+          for (const w of words) {
+            if (!w) continue;
+            if (!curChunk) {
+              curChunk = w.length > maxLen ? w.slice(0, maxLen) : w;
+            } else if (curChunk.length + 1 + w.length <= maxLen) {
+              curChunk += ' ' + w;
+            } else {
+              chunks.push(curChunk);
+              curChunk = w.length > maxLen ? w.slice(0, maxLen) : w;
+            }
+          }
+        };
+        for (const s of sentences) {
+          if (!s) continue;
+          if (!curChunk && s.length <= maxLen) curChunk = s;
+          else if (curChunk && curChunk.length + 1 + s.length <= maxLen) curChunk += ' ' + s;
+          else if (s.length <= maxLen) {
+            chunks.push(curChunk);
+            curChunk = s;
+          } else {
+            pushWords(s);
+          }
+        }
+        if (curChunk) chunks.push(curChunk);
+        return chunks;
+      }
+
+      function vcIsBadMyMemory(txt, status) {
+        if (status !== undefined && Number(status) !== 200) return true;
+        if (!txt) return true;
+        return /QUERY LENGTH LIMIT|MYMEMORY/i.test(txt);
+      }
+
+      async function vcFetchArabicChunk(chunk) {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=de|ar`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const txt = String(data?.responseData?.translatedText || '').trim();
+        if (vcIsBadMyMemory(txt, data?.responseStatus)) throw new Error('mymemory-invalid');
+        return txt;
+      }
+
+      async function vcFetchArabic(text) {
+        const chunks = vcChunkText(text, 400);
+        if (!chunks.length) throw new Error('empty');
+        const out = [];
+        for (const ch of chunks) {
+          out.push(await vcFetchArabicChunk(ch));
+        }
+        return out.join(' ').trim();
+      }
+
+      function vcIsSingleOrPair(text) {
+        const clean = String(text || '').replace(/^[„"‚'«(]+|[""»'.,;:!?)]+$/g, '').trim();
+        const words = clean.split(/\s+/).filter(Boolean);
+        return words.length >= 1 && words.length <= 2;
+      }
+
+      async function vcFetchWiktionaryOnce(term) {
+        const url = `https://de.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(term)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const entries = Array.isArray(data?.de) ? data.de : null;
+        if (!entries || !entries.length) throw new Error('no-de-entry');
+        const first = entries[0];
+        const pos = String(first.partOfSpeech || '').trim();
+        const defs = [];
+        for (const e of entries) {
+          for (const d of e.definitions || []) {
+            const c = vcCleanHtml(d.definition);
+            if (c && c.length >= 3 && !/^siehe\b/i.test(c)) {
+              defs.push(c);
+              if (defs.length >= 2) break;
+            }
+          }
+          if (defs.length >= 2) break;
+        }
+        if (!defs.length) {
+          for (const e of entries) {
+            for (const d of e.definitions || []) {
+              const c = vcCleanHtml(d.definition);
+              if (c) { defs.push(c); break; }
+            }
+            if (defs.length) break;
+          }
+        }
+        if (!defs.length) throw new Error('empty-def');
+        const plMatch = defs.join(' ').match(/\bPlural:\s*([^,;.)]+)/i);
+        const posOut = [pos, plMatch ? `Pl.: ${plMatch[1].trim()}` : ''].filter(Boolean).join(' · ');
+        return { deDef: defs.join(' | ').slice(0, 320), pos: posOut };
+      }
+
+      async function vcFetchGermanDef(word) {
+        const clean = word.replace(/^[„"‚'«(]+|[""»'.,;:!?)]+$/g, '').trim();
+        try {
+          return await vcFetchWiktionaryOnce(clean);
+        } catch (_) {
+          const lower = clean.toLowerCase();
+          if (lower && lower !== clean) return await vcFetchWiktionaryOnce(lower);
+          const firstTok = clean.split(/\s+/)[0];
+          if (firstTok && firstTok !== clean) return await vcFetchWiktionaryOnce(firstTok);
+          throw new Error('not-found');
+        }
+      }
+
+      function vcClosePopover() {
+        vcReqSeq++;
+        vcPopState = null;
+        const old = document.getElementById('vc-pop');
+        if (old) old.remove();
+      }
+
+      function vcPositionPopover(el, rect) {
+        if (!el) return;
+        const vw = window.innerWidth || 1024;
+        const vh = window.innerHeight || 768;
+        const pad = 12;
+        const w = Math.min(460, Math.round(vw * 0.92));
+        const maxH = Math.round(vh * 0.8);
+        el.style.maxHeight = maxH + 'px';
+        let left = (rect?.left ?? vw / 2 - w / 2);
+        left = Math.max(pad, Math.min(vw - w - pad, left));
+        const actualH = Math.min(el.offsetHeight || 360, maxH);
+        let top = (rect?.bottom ?? 120) + 10;
+        if (top + actualH > vh - pad) {
+          top = (rect?.top ?? 120) - actualH - 10;
+        }
+        top = Math.max(pad, Math.min(vh - actualH - pad, top));
+        el.style.left = Math.round(left) + 'px';
+        el.style.top = Math.round(top) + 'px';
+      }
+
+      function vcRenderPopover() {
+        let el = document.getElementById('vc-pop');
+        if (!vcPopState) {
+          if (el) el.remove();
+          return;
+        }
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'vc-pop';
+          el.className = 'vc-pop';
+          el.setAttribute('role', 'dialog');
+          el.setAttribute('aria-label', 'ترجمة وتعريف الكلمة');
+          document.body.appendChild(el);
+        }
+        const s = vcPopState;
+        const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+        const exists = VOCAB.some((v) => v.word.toLowerCase() === s.word.toLowerCase());
+        const gtUrl = `https://translate.google.com/?sl=de&tl=ar&text=${encodeURIComponent(s.word)}`;
+        const links = vcQuickLinks(s.word)
+          .map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`)
+          .join('');
+        el.innerHTML = `
+          <div class="vc-pop-head">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <strong style="font-size:14px;">الترجمة والتعريف</strong>
+              ${s.pos ? `<span class="vc-pop-pos" style="margin-top:0;">${esc(s.pos)}</span>` : ''}
+            </div>
+            <div class="row tight" style="flex:none;">
+              <button type="button" class="sm" data-a="vcPopSpeak" title="نطق ألماني">🔊</button>
+              <button type="button" class="sm ghost" data-a="vcPopClose" aria-label="إغلاق">×</button>
+            </div>
+          </div>
+          <div class="vc-pop-body">
+            <div class="vc-pop-word">${esc(s.word)}</div>
+            ${offline ? '<div class="vc-pop-warn">لا يوجد اتصال بالإنترنت — يمكنك إدخال المعنى يدوياً أو فتح القواميس الخارجية.</div>' : ''}
+            <div class="vc-pop-box">
+              <div class="vc-pop-lbl"><span>الترجمة العربية (MyMemory)</span>${s.loadingAr ? '<span>جارٍ الجلب…</span>' : ''}</div>
+              ${s.ar
+                ? `<div class="vc-pop-ar">${esc(s.ar)}</div>`
+                : s.loadingAr
+                  ? '<div class="mut" style="font-size:12.5px;">…</div>'
+                  : `<div class="vc-pop-retry"><span>تعذّر جلب الترجمة تلقائياً.</span><span class="row tight"><button type="button" class="sm ghost" data-a="vcPopRetry" style="padding:2px 7px;font-size:11.5px;">↺ إعادة</button><a href="${esc(gtUrl)}" target="_blank" rel="noopener noreferrer">Google Translate ↗</a></span></div>`}
+              <input type="text" class="vc-pop-in" id="vc-pop-ar-in" dir="rtl" value="${esc(vcIsBadMyMemory(s.ar) ? '' : s.ar)}" placeholder="المعنى العربي (يدوي/تعديل)…" />
+            </div>
+            <div class="vc-pop-box">
+              <div class="vc-pop-lbl"><span>تعريف ألماني-ألماني (Wiktionary)</span>${s.loadingDe ? '<span>جارٍ الجلب…</span>' : ''}</div>
+              ${s.deLong
+                ? `<div class="mut" style="font-size:12.5px;">التعريف الألماني-الألماني متاح للكلمات المفردة فقط.</div>`
+                : s.deDef
+                  ? `<div class="vc-pop-de">${esc(s.deDef)}</div>`
+                  : s.loadingDe
+                    ? '<div class="mut" style="font-size:12.5px;">…</div>'
+                    : `<div class="mut" style="font-size:12px;">لم يوجد تعريف مباشر — أدخله يدوياً أو افتح Duden / DWDS.</div>`}
+              <input type="text" class="vc-pop-in" id="vc-pop-de-in" dir="ltr" value="${esc(s.deDef)}" placeholder="Deutsche Definition (optional)…" />
+            </div>
+            <div class="vc-pop-links">${links}</div>
+          </div>
+          <div class="vc-pop-foot">
+            <small class="mut" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58%;" title="${esc(s.source)}">${esc(s.source)}</small>
+            <button type="button" class="sm main" data-a="vcPopSave">${exists ? '✓ تحديث في دفتري' : '+ أضف لدفتري'}</button>
+          </div>`;
+        vcPositionPopover(el, s.rect);
+      }
+
+      function vcRunLookup() {
+        if (!vcPopState) return;
+        const clean = vcPopState.word;
+        const isShort = vcIsSingleOrPair(clean);
+        vcPopState.loadingAr = true;
+        vcPopState.loadingDe = isShort;
+        vcPopState.deLong = !isShort;
+        vcPopState.errAr = false;
+        vcPopState.errDe = false;
+        const seq = ++vcReqSeq;
+        vcRenderPopover();
+
+        const dePromise = isShort ? vcFetchGermanDef(clean) : Promise.reject(new Error('too-long'));
+        Promise.allSettled([vcFetchArabic(clean), dePromise]).then(([rAr, rDe]) => {
+          if (seq !== vcReqSeq || !vcPopState) return;
+          const arInputVal = (document.getElementById('vc-pop-ar-in')?.value ?? '').trim();
+          const deInputVal = (document.getElementById('vc-pop-de-in')?.value ?? '').trim();
+          vcPopState.loadingAr = false;
+          vcPopState.loadingDe = false;
+          if (rAr.status === 'fulfilled' && !vcIsBadMyMemory(rAr.value)) {
+            vcPopState.ar = arInputVal && !vcIsBadMyMemory(arInputVal) ? arInputVal : rAr.value;
+          } else {
+            vcPopState.errAr = true;
+            vcPopState.ar = arInputVal && !vcIsBadMyMemory(arInputVal) ? arInputVal : '';
+          }
+          if (isShort && rDe.status === 'fulfilled') {
+            vcPopState.deDef = deInputVal ? deInputVal : rDe.value.deDef;
+            vcPopState.pos = rDe.value.pos || '';
+          } else {
+            vcPopState.errDe = isShort;
+            if (deInputVal) vcPopState.deDef = deInputVal;
+          }
+          vcRenderPopover();
+        });
+      }
+
+      function vcOpenPopoverForSelection(word, sel) {
+        const clean = String(word || '').replace(/^[„"‚'«]+|[""»'.,;:!?]+$/g, '').trim();
+        if (clean.length < 2) return;
+        if (!/[A-Za-zÄÖÜäöüß]/.test(clean)) return;
+        const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
+        const rect = range ? range.getBoundingClientRect() : null;
+        const ctx = vcContextInfo();
+        const sentence = vcExtractSentence(sel, clean);
+        vcPopState = {
+          word: clean,
+          ar: '',
+          deDef: '',
+          pos: '',
+          sentence,
+          source: ctx.source,
+          section: ctx.section,
+          loadingAr: true,
+          loadingDe: vcIsSingleOrPair(clean),
+          deLong: !vcIsSingleOrPair(clean),
+          errAr: false,
+          errDe: false,
+          rect,
+        };
+        vcRunLookup();
+      }
+
+      function vcBuildClozeSentence(word, sent) {
+        if (!sent) return `_____ (${word.length} حروف)`;
+        const safe = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(safe, 'i');
+        if (re.test(sent)) return sent.replace(re, '__________');
+        return sent + ' — [__________]';
+      }
+
+      function vcStartQuiz(mode) {
+        vcQuizMode = mode || vcQuizMode;
+        if (VOCAB.length < 2) {
+          toast('أضف كلمتين على الأقل لبدء الامتحان السريع.', 'warn');
+          vcQuiz = null;
+          draw();
+          return;
+        }
+        const pool = shuffleArr([...VOCAB]);
+        const items = pool.slice(0, Math.min(10, pool.length)).map((entry) => {
+          const distractors = shuffleArr(VOCAB.filter((x) => x.id !== entry.id)).slice(0, 3);
+          const choices = shuffleArr([entry, ...distractors]).map((x) => {
+            if (vcQuizMode === 'ar') return { id: x.id, label: x.ar || x.deDef || x.word };
+            if (vcQuizMode === 'de') return { id: x.id, label: x.deDef || x.ar || x.word };
+            return { id: x.id, label: x.word };
+          });
+          return {
+            entry,
+            choices,
+            prompt:
+              vcQuizMode === 'cloze'
+                ? vcBuildClozeSentence(entry.word, entry.sentence)
+                : entry.word,
+          };
+        });
+        vcQuiz = { items, idx: 0, answers: {}, mode: vcQuizMode, done: false };
+        draw(true);
+      }
+
+      function vocabView() {
+        const secs = ['ALL', ...Array.from(new Set(VOCAB.map((v) => v.section || 'عام')))];
+        const q = vcSearch.trim().toLowerCase();
+        const filtered = VOCAB.filter((v) => {
+          if (vcSecFilter !== 'ALL' && (v.section || 'عام') !== vcSecFilter) return false;
+          if (q && ![v.word, v.ar, v.deDef, v.sentence, v.source].some((s) => String(s || '').toLowerCase().includes(q))) return false;
+          return true;
+        });
+
+        const renderList = () => `
+          <div class="bank-controls">
+            <div class="bank-search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" class="search-input" data-vcsearch value="${esc(vcSearch)}" placeholder="ابحث في كلماتك أو معانيها…" />
+            </div>
+            <div class="bank-status-pills">
+              ${secs.map((sec) => `<button type="button" class="sm ${vcSecFilter === sec ? 'on' : ''}" data-a="vcSec" data-v="${esc(sec)}">${sec === 'ALL' ? `الكل (${VOCAB.length})` : esc(sec)}</button>`).join('')}
+            </div>
+          </div>
+          ${!filtered.length
+            ? `<div class="box" style="text-align:center;padding:28px 20px;">
+                <p style="margin:0 0 6px;font-weight:700;">لا توجد كلمات ${VOCAB.length ? 'مطابقة للبحث' : 'محفوظة بعد'}.</p>
+                <small class="mut">ظلّل أي كلمة أو عبارة ألمانية داخل القطع أو الأسئلة أو قسم Sprechen وستظهر لك الترجمة والتعريف مع زر «+ أضف لدفتري».</small>
+              </div>`
+            : `<div class="vc-grid">
+                ${filtered.map((v) => {
+                  const editing = vcEditId === v.id;
+                  return `<div class="vc-card">
+                    <div class="vc-card-head">
+                      <div style="min-width:0;flex:1;">
+                        <div class="vc-word">${esc(v.word)}</div>
+                        <div class="row tight" style="margin-top:4px;flex-wrap:wrap;">
+                          <span class="badge acc">${esc(v.section || 'عام')}</span>
+                          ${v.pos ? `<span class="badge">${esc(v.pos)}</span>` : ''}
+                        </div>
+                      </div>
+                      <div class="row tight" style="flex:none;">
+                        <button type="button" class="sm" data-a="vcSpeak" data-w="${esc(v.word)}" title="نطق ألماني">🔊</button>
+                        <button type="button" class="sm" data-a="vcEdit" data-id="${esc(v.id)}" title="تعديل">✏️</button>
+                        <button type="button" class="sm danger" data-a="vcDel" data-id="${esc(v.id)}" title="حذف">🗑</button>
+                      </div>
+                    </div>
+                    ${editing
+                      ? `<div style="display:flex;flex-direction:column;gap:6px;">
+                          <input type="text" class="vc-pop-in" id="vc-ed-ar" dir="rtl" value="${esc(v.ar || '')}" placeholder="المعنى العربي" />
+                          <input type="text" class="vc-pop-in" id="vc-ed-de" dir="ltr" value="${esc(v.deDef || '')}" placeholder="Deutsche Definition" />
+                          <input type="text" class="vc-pop-in" id="vc-ed-pos" dir="ltr" value="${esc(v.pos || '')}" placeholder="Wortart / Plural" />
+                          <textarea class="vc-pop-in" id="vc-ed-sent" dir="ltr" rows="2" placeholder="Original sentence">${esc(v.sentence || '')}</textarea>
+                          <div class="row tight" style="justify-content:flex-end;">
+                            <button type="button" class="sm" data-a="vcEditCancel">إلغاء</button>
+                            <button type="button" class="sm main" data-a="vcEditSave" data-id="${esc(v.id)}">حفظ</button>
+                          </div>
+                        </div>`
+                      : `${v.ar ? `<div class="vc-ar-txt">${esc(v.ar)}</div>` : '<small class="mut">بدون ترجمة عربية</small>'}
+                         ${v.deDef ? `<div class="vc-de-txt">${esc(v.deDef)}</div>` : ''}
+                         ${v.sentence ? `<div class="vc-sent">${esc(v.sentence)}</div>` : ''}
+                         ${v.source ? `<small class="mut" style="font-size:11.5px;">المصدر: ${esc(v.source)}</small>` : ''}`}
+                  </div>`;
+                }).join('')}
+              </div>`}`;
+
+        const renderFlash = () => {
+          if (!filtered.length) return `<div class="box" style="text-align:center;padding:28px;">أضف كلمات أولاً لاستخدام البطاقات التعليمية.</div>`;
+          const activeList = vcFlashOrder.length === filtered.length ? vcFlashOrder.map((id) => filtered.find((x) => x.id === id)).filter(Boolean) : filtered;
+          const idx = Math.max(0, Math.min(vcFlashIdx, activeList.length - 1));
+          const card = activeList[idx];
+          return `<div class="vc-flash-wrap">
+            <div class="row between tight">
+              <span class="badge acc">بطاقة ${idx + 1} من ${activeList.length}</span>
+              <button type="button" class="sm" data-a="vcFlashShuffle">🔀 خلط البطاقات</button>
+            </div>
+            <div class="vc-flash" data-a="vcFlashFlip" role="button" tabindex="0">
+              ${!vcFlashFlip
+                ? `<span class="badge">${esc(card.section || 'عام')}</span>
+                   <div class="vc-flash-word">${esc(card.word)}</div>
+                   ${card.pos ? `<span class="badge acc">${esc(card.pos)}</span>` : ''}
+                   <small class="mut">اضغط لإظهار التعريف والترجمة</small>`
+                : `<div class="vc-word" style="font-size:19px;">${esc(card.word)}</div>
+                   ${card.ar ? `<div style="font-size:20px;font-weight:700;color:var(--ink);">${esc(card.ar)}</div>` : ''}
+                   ${card.deDef ? `<div class="vc-de-txt" style="max-width:520px;text-align:center;">${esc(card.deDef)}</div>` : ''}
+                   ${card.sentence ? `<div class="vc-sent" style="max-width:520px;text-align:left;">${esc(card.sentence)}</div>` : ''}
+                   ${card.source ? `<small class="mut">${esc(card.source)}</small>` : ''}`}
+            </div>
+            <div class="row between">
+              <button type="button" class="sm" ${idx <= 0 ? 'disabled' : ''} data-a="vcFlashStep" data-d="-1">السابق →</button>
+              <button type="button" class="sm" data-a="vcSpeak" data-w="${esc(card.word)}">🔊 نطق الكلمة</button>
+              <button type="button" class="sm main" ${idx >= activeList.length - 1 ? 'disabled' : ''} data-a="vcFlashStep" data-d="1">← التالي</button>
+            </div>
+          </div>`;
+        };
+
+        const renderQuiz = () => {
+          const header = `<div class="box" style="margin-bottom:12px;">
+            <div class="row between" style="flex-wrap:wrap;gap:8px;">
+              <div class="row tight" style="flex-wrap:wrap;">
+                <button type="button" class="sm ${vcQuizMode === 'ar' ? 'on' : ''}" data-a="vcQuizStart" data-m="ar">اختيار المعنى (عربي)</button>
+                <button type="button" class="sm ${vcQuizMode === 'de' ? 'on' : ''}" data-a="vcQuizStart" data-m="de">تعريف ألماني-ألماني</button>
+                <button type="button" class="sm ${vcQuizMode === 'cloze' ? 'on' : ''}" data-a="vcQuizStart" data-m="cloze">إكمال الفراغ (Cloze)</button>
+              </div>
+              <button type="button" class="sm main" data-a="vcQuizStart" data-m="${vcQuizMode}">🎲 اختبار جديد</button>
+            </div>
+          </div>`;
+          if (VOCAB.length < 2) {
+            return header + `<div class="box" style="text-align:center;padding:24px;">أضف كلمتين على الأقل في دفترك لبدء الاختبار السريع.</div>`;
+          }
+          if (!vcQuiz) {
+            return header + `<div class="box" style="text-align:center;padding:26px;">اختر نوع الاختبار أعلاه للبدء في مراجعة كلماتك المحفوظة (${VOCAB.length} كلمة).</div>`;
+          }
+          if (vcQuiz.done) {
+            const score = vcQuiz.items.filter((it) => vcQuiz.answers[it.entry.id] === it.entry.id).length;
+            const pct = Math.round((score / Math.max(1, vcQuiz.items.length)) * 100);
+            return header + `<div class="vc-quiz-card" style="text-align:center;">
+              <h3 style="margin:0;">نتيجة الاختبار: ${score} / ${vcQuiz.items.length} (${pct}%)</h3>
+              <p class="mut" style="margin:0;">${pct >= 80 ? 'ممتاز! إتقان رائع لمفرداتك.' : 'واصل المراجعة وستثبت الكلمات سريعاً.'}</p>
+              <div class="row" style="justify-content:center;margin-top:6px;">
+                <button type="button" class="main" data-a="vcQuizStart" data-m="${vcQuiz.mode}">إعادة الاختبار</button>
+              </div>
+            </div>`;
+          }
+          const it = vcQuiz.items[vcQuiz.idx];
+          const picked = vcQuiz.answers[it.entry.id];
+          return header + `<div class="vc-quiz-card">
+            <div class="row between tight">
+              <span class="badge acc">سؤال ${vcQuiz.idx + 1} / ${vcQuiz.items.length}</span>
+              <button type="button" class="sm" data-a="vcSpeak" data-w="${esc(it.entry.word)}">🔊 نطق</button>
+            </div>
+            ${vcQuiz.mode === 'cloze'
+              ? `<div class="vc-sent" style="font-size:16px;padding:14px;">${esc(it.prompt)}</div>`
+              : `<div class="vc-flash-word" style="font-size:26px;text-align:center;">${esc(it.prompt)}</div>`}
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${it.choices.map((c) => {
+                let cls = 'vc-quiz-opt';
+                if (picked) {
+                  if (c.id === it.entry.id) cls += ' is-ok';
+                  else if (c.id === picked) cls += ' is-no';
+                }
+                return `<button type="button" class="${cls}" ${picked ? 'disabled' : ''} data-a="vcQuizPick" data-id="${esc(c.id)}">${esc(c.label)}</button>`;
+              }).join('')}
+            </div>
+            ${picked ? `<div class="row between tight" style="margin-top:4px;">
+              <small class="${picked === it.entry.id ? 'ok' : 'no'}" style="font-weight:700;">${picked === it.entry.id ? '✓ إجابة صحيحة!' : '✗ الإجابة الصحيحة: ' + esc(vcQuiz.mode === 'cloze' ? it.entry.word : (vcQuiz.mode === 'ar' ? it.entry.ar : it.entry.deDef))}</small>
+              <button type="button" class="sm main" data-a="vcQuizNext">${vcQuiz.idx + 1 < vcQuiz.items.length ? 'السؤال التالي ←' : 'عرض النتيجة'}</button>
+            </div>` : ''}
+          </div>`;
+        };
+
+        return `<div>
+          <div class="vc-hero">
+            <div>
+              <h2>📓 دفتر المفردات الذكي (Wortschatz)</h2>
+              <p>ظلّل أي كلمة أثناء الحل لجلب ترجمتها العربية وتعريفها الألماني وحفظها مع جملتها الأصلية.</p>
+            </div>
+            <div class="vc-hero-act">
+              <button type="button" data-a="vcExport" ${VOCAB.length ? '' : 'disabled'}>تصدير JSON (${VOCAB.length})</button>
+              <label class="btn" style="cursor:pointer;">استيراد JSON<input type="file" accept=".json,application/json" data-imp="v" hidden></label>
+            </div>
+          </div>
+
+          <div class="vc-tabs" role="tablist" aria-label="أوضاع دفتر المفردات">
+            <button type="button" class="vc-tab ${vcTab === 'list' ? 'on' : ''}" data-a="vcTab" data-v="list">📋 قائمة الكلمات (${VOCAB.length})</button>
+            <button type="button" class="vc-tab ${vcTab === 'flash' ? 'on' : ''}" data-a="vcTab" data-v="flash">🗂 البطاقات (Flashcards)</button>
+            <button type="button" class="vc-tab ${vcTab === 'quiz' ? 'on' : ''}" data-a="vcTab" data-v="quiz">⚡ امتحان سريع (Quiz)</button>
+          </div>
+
+          ${vcTab === 'flash' ? renderFlash() : vcTab === 'quiz' ? renderQuiz() : renderList()}
+        </div>`;
+      }
+
+      /* ============================================================
+         SB1 Built-in Offline Grammar Dictionary & Modal (Non-Spoiler)
+         ============================================================ */
+      let gramModal = null; // { i, adjOpen, adjTab }
+      const GRAMMAR_DB = {
+        // Prepositions
+        mit: { badges: [['Dativ', 'dat']], rule: 'حرف جر يتبع دائماً حالة Dativ (بواسطة / مع).', de: 'Ich fahre **mit** dem Zug zur Arbeit.', ar: 'أذهب بالقطار إلى العمل.' },
+        über: { badges: [['Akkusativ', 'akk'], ['Dativ', 'dat']], rule: 'بمعنى (عن / حول موضوع) أو حركة يتبع Akkusativ؛ وبمعنى مكان ثابت (فوق) يتبع Dativ.', de: 'Wir sprechen **über** das Problem.', ar: 'نتحدث عن المشكلة.' },
+        wegen: { badges: [['Genitiv', 'gen']], rule: 'حرف جر سببي (بسبب) يتبع Genitiv (وفي العامية Dativ).', de: '**Wegen** des Regens bleiben wir zu Hause.', ar: 'بسبب المطر نبقى في المنزل.' },
+        für: { badges: [['Akkusativ', 'akk']], rule: 'حرف جر يتبع دائماً Akkusativ (لأجل / لـ / لمدة).', de: 'Das Geschenk ist **für** meinen Bruder.', ar: 'الهدية لأخي.' },
+        bei: { badges: [['Dativ', 'dat']], rule: 'حرف جر يتبع دائماً Dativ (عند / لدى / أثناء).', de: 'Er arbeitet **bei** einer großen Firma.', ar: 'يعمل لدى شركة كبيرة.' },
+        nach: { badges: [['Dativ', 'dat']], rule: 'حرف جر يتبع دائماً Dativ (بعد / إلى مدن وبلدان بدون أداة).', de: '**Nach** dem Kurs gehe ich nach Hause.', ar: 'بعد الدرس أذهب إلى البيت.' },
+        von: { badges: [['Dativ', 'dat']], rule: 'حرف جر يتبع دائماً Dativ (من / عن / لـ).', de: 'Das Buch ist **von** einem bekannten Autor.', ar: 'الكتاب لمؤلف معروف.' },
+        zu: { badges: [['Dativ', 'dat']], rule: 'حرف جر يتبع دائماً Dativ (إلى شخص أو مكان).', de: 'Ich gehe **zu** meiner Ärztin.', ar: 'أذهب إلى طبيبتي.' },
+        aus: { badges: [['Dativ', 'dat']], rule: 'حرف جر يتبع دائماً Dativ (من أصل / خارج من).', de: 'Sie kommt **aus** Ägypten.', ar: 'هي من مصر.' },
+        auf: { badges: [['Akkusativ', 'akk'], ['Dativ', 'dat']], rule: 'مع حركة أو أفعال مثل warten auf / achten auf ← Akkusativ؛ مع مكان ثابت ← Dativ.', de: 'Ich warte **auf** den Bus.', ar: 'أنتظر الحافلة.' },
+        an: { badges: [['Akkusativ', 'akk'], ['Dativ', 'dat']], rule: 'مع denken an / teilnehmen an ← Akkusativ أو Dativ حسب الفعل/الاتجاه.', de: 'Ich denke oft **an** meine Familie.', ar: 'أفكر كثيراً في عائلتي.' },
+        in: { badges: [['Akkusativ', 'akk'], ['Dativ', 'dat']], rule: 'اتجاه (إلى داخل) ← Akkusativ؛ مكان ثابت (داخل) ← Dativ.', de: 'Er wohnt **in** Berlin.', ar: 'هو يسكن في برلين.' },
+        unter: { badges: [['Akkusativ', 'akk'], ['Dativ', 'dat']], rule: 'حرف جر مزدوج: حركة ← Akkusativ؛ مكان ثابت (تحت / بين مجموعة) ← Dativ.', de: 'Die Katze liegt **unter** dem Tisch.', ar: 'القطة تحت الطاولة.' },
+        vor: { badges: [['Akkusativ', 'akk'], ['Dativ', 'dat']], rule: 'مع الزمن أو المكان الثابت (قبل / أمام) ← Dativ؛ مع الحركة ← Akkusativ.', de: '**Vor** einem Jahr bin ich umgezogen.', ar: 'انتقلت للسكن قبل سنة.' },
+        zwischen: { badges: [['Akkusativ', 'akk'], ['Dativ', 'dat']], rule: 'بمعنى (بين شيئين): حركة ← Akkusativ؛ مكان/زمن ثابت ← Dativ.', de: 'Der Termin ist **zwischen** 10 und 12 Uhr.', ar: 'الموعد بين الساعة 10 و12.' },
+        trotz: { badges: [['Genitiv', 'gen']], rule: 'حرف جر تناقضي (على الرغم من) يتبع Genitiv.', de: '**Trotz** des schlechten Wetters gehen wir spazieren.', ar: 'رغم الطقس السيء نخرج للتنزه.' },
+        während: { badges: [['Genitiv', 'gen']], rule: 'حرف جر زمني (أثناء / خلال) يتبع Genitiv؛ وقد يأتي كأداة ربط في Nebensatz.', de: '**Während** des Studiums habe ich gejobbt.', ar: 'عملت أثناء الدراسة.' },
+        aufgrund: { badges: [['Genitiv', 'gen']], rule: 'حرف جر سببي رسمي (بسبب / بناءً على) يتبع Genitiv.', de: '**Aufgrund** eines Fehlers wurde der Flug verschoben.', ar: 'بسبب خطأ تأجلت الرحلة.' },
+        statt: { badges: [['Genitiv', 'gen']], rule: 'حرف جر (بدلاً من) يتبع Genitiv.', de: '**Statt** des Autos nehme ich das Fahrrad.', ar: 'بدلاً من السيارة أستقل الدراجة.' },
+        anstatt: { badges: [['Genitiv', 'gen']], rule: 'مثل statt (بدلاً من) ويتبع Genitiv.', de: '**Anstatt** einer Pause arbeiten wir weiter.', ar: 'بدلاً من الاستراحة نواصل العمل.' },
+        durch: { badges: [['Akkusativ', 'akk']], rule: 'حرف جر يتبع دائماً Akkusativ (عبر / من خلال / بسبب).', de: 'Wir gehen **durch** den Park.', ar: 'نمشي عبر الحديقة.' },
+        gegen: { badges: [['Akkusativ', 'akk']], rule: 'حرف جر يتبع دائماً Akkusativ (ضد / حوالي).', de: 'Ich bin **gegen** diesen Vorschlag.', ar: 'أنا ضد هذا الاقتراح.' },
+        ohne: { badges: [['Akkusativ', 'akk']], rule: 'حرف جر يتبع دائماً Akkusativ (بدون).', de: 'Ich trinke Kaffee **ohne** Zucker.', ar: 'أشرب القهوة بدون سكر.' },
+        um: { badges: [['Akkusativ', 'akk']], rule: 'حرف جر يتبع دائماً Akkusativ (حول / في تمام الساعة).', de: 'Der Film beginnt **um** 20 Uhr.', ar: 'يبدأ الفيلم في الساعة الثامنة.' },
+        seit: { badges: [['Dativ', 'dat']], rule: 'حرف جر زمني (منذ وما زال مستمراً) يتبع دائماً Dativ.', de: 'Ich lerne **seit** zwei Jahren Deutsch.', ar: 'أتعلم الألمانية منذ سنتين.' },
+        ab: { badges: [['Dativ', 'dat']], rule: 'حرف جر (اعتباراً من / ابتداءً من) يتبع Dativ.', de: '**Ab** dem nächsten Monat arbeite ich Vollzeit.', ar: 'من الشهر القادم سأعمل بدوام كامل.' },
+        gegenüber: { badges: [['Dativ', 'dat']], rule: 'حرف جر (مقابل / تجاه) يتبع دائماً Dativ.', de: 'Die Bank liegt **gegenüber** dem Bahnhof.', ar: 'المصرف مقابل المحطة.' },
+        // Connectors / Adverbs
+        weil: { badges: [['Nebensatz', 'pos']], rule: 'أداة ربط سببية (لأن) — الفعل المصرف يذهب إلى نهاية الجملة.', de: 'Ich bleibe hier, **weil** es stark regnet.', ar: 'أبقى هنا لأنه تمطر بغزارة.' },
+        da: { badges: [['Nebensatz', 'pos']], rule: 'مثل weil (بما أن / لأن)، غالباً في بداية الجملة — الفعل في النهاية.', de: '**Da** ich keine Zeit habe, komme ich später.', ar: 'بما أنه ليس لدي وقت سآتي لاحقاً.' },
+        obwohl: { badges: [['Nebensatz', 'pos']], rule: 'أداة ربط تناقضية (رغم أن) — الفعل المصرف في نهاية الجملة.', de: 'Er arbeitet weiter, **obwohl** er müde ist.', ar: 'يواصل العمل رغم أنه متعب.' },
+        trotzdem: { badges: [['Hauptsatz · Pos. 1', 'pos']], rule: 'ظرف ربط تناقضي (رغم ذلك) — الفعل يأتي مباشرة في المركز الثاني (Inversion).', de: 'Es regnet; **trotzdem** gehen wir raus.', ar: 'إنها تمطر؛ ومع ذلك نخرج.' },
+        deshalb: { badges: [['Hauptsatz · Pos. 1', 'pos']], rule: 'ظرف ربط نتيجتي (لذلك) — الفعل مباشرة في المركز الثاني.', de: 'Ich bin krank, **deshalb** bleibe ich im Bett.', ar: 'أنا مريض، لذلك أبقى في السرير.' },
+        deswegen: { badges: [['Hauptsatz · Pos. 1', 'pos']], rule: 'مثل deshalb (لهذا السبب / لذلك) — الفعل مباشرة في المركز الثاني.', de: 'Der Zug hatte Verspätung, **deswegen** kam ich zu spät.', ar: 'تأخر القطار، لذلك وصلت متأخراً.' },
+        darum: { badges: [['Hauptsatz · Pos. 1', 'pos']], rule: 'مثل deshalb (لذلك) — يعبّر عن نتيجة ويليه الفعل مباشرة.', de: 'Es ist kalt, **darum** ziehe ich eine Jacke an.', ar: 'الجو بارد، لذلك أرتدي سترة.' },
+        außerdem: { badges: [['Hauptsatz · Pos. 1', 'pos']], rule: 'ظرف إضافة (علاوةً على ذلك / بالإضافة إلى ذلك) — الفعل مباشرة بعده.', de: 'Die Wohnung ist groß; **außerdem** ist sie günstig.', ar: 'الشقة كبيرة؛ وعلاوة على ذلك رخيصة.' },
+        sonst: { badges: [['Hauptsatz · Pos. 1', 'pos']], rule: 'بمعنى (وإلا) — يشير لنتيجة سلبية عند عدم فعل الشرط.', de: 'Beeil dich, **sonst** verpasst du den Bus.', ar: 'أسرع وإلا ستفوتك الحافلة.' },
+        weiterhin: { badges: [['Adverb', 'pos']], rule: 'ظرف بمعنى (مستقبلاً / لا يزال / بالإضافة إلى ذلك).', de: 'Wir wünschen Ihnen **weiterhin** viel Erfolg.', ar: 'نتمنى لكم مزيداً من النجاح مستقبلاً.' },
+        dennoch: { badges: [['Hauptsatz · Pos. 1', 'pos']], rule: 'مثل trotzdem بأسلوب رسمي (مع ذلك / رغم ذلك).', de: 'Die Aufgabe war schwer, **dennoch** schaffte sie es.', ar: 'كانت المهمة صعبة، ومع ذلك نجحت.' },
+        allerdings: { badges: [['Adverb', 'pos']], rule: 'بمعنى (إلا أن / لكن / بالطبع) — يستدرك على الجملة السابقة.', de: 'Das Hotel ist schön, **allerdings** etwas teuer.', ar: 'الفندق جميل، لكنه غالٍ قليلاً.' },
+        nämlich: { badges: [['Hauptsatz', 'pos']], rule: 'ظرف توضيحي (إذ أن / وذلك لأن) — لا يأتي أبداً في المركز الأول.', de: 'Ich fahre nicht mit; ich habe **nämlich** keine Zeit.', ar: 'لن أرافقكم؛ إذ ليس لدي وقت.' },
+        'sowohl': { badges: [['Doppelkonjunktion', 'pos']], rule: 'جزء من sowohl … als auch (كلٌّ من … و…).', de: 'Er spricht **sowohl** Deutsch **als auch** Englisch.', ar: 'يتحدث كلّاً من الألمانية والإنجليزية.' },
+        'weder': { badges: [['Doppelkonjunktion', 'pos']], rule: 'جزء من weder … noch (لا … ولا …).', de: 'Sie trinkt **weder** Kaffee **noch** Tee.', ar: 'لا تشرب لا القهوة ولا الشاي.' },
+        'je': { badges: [['Doppelkonjunktion', 'pos']], rule: 'جزء من je … desto (كلما … زاد …) — الفعل في نهاية جملة je.', de: '**Je** mehr du übst, **desto** besser wirst du.', ar: 'كلما تدربت أكثر أصبحت أفضل.' },
+        desto: { badges: [['Doppelkonjunktion', 'pos']], rule: 'يكمل je … desto — يليه صفة مقارنة ثم الفعل مباشرة.', de: 'Je früher wir starten, **desto** eher sind wir da.', ar: 'كلما بدأنا أبكر وصلنا أسرع.' },
+        wenn: { badges: [['Nebensatz', 'pos']], rule: 'شرطية أو زمنية متكررة (إذا / عندما) — الفعل في النهاية.', de: '**Wenn** du Fragen hast, ruf mich an.', ar: 'إذا كانت لديك أسئلة فاتصل بي.' },
+        dass: { badges: [['Nebensatz', 'pos']], rule: 'أداة ربط (أنّ) — الفعل المصرف في نهاية الجملة.', de: 'Ich hoffe, **dass** alles gut klappt.', ar: 'آمل أن يسير كل شيء على ما يرام.' },
+        damit: { badges: [['Nebensatz', 'pos']], rule: 'أداة ربط غائية (لكي) مع فاعلين — الفعل في النهاية.', de: 'Ich erkläre es klar, **damit** du es verstehst.', ar: 'أشرحه بوضوح لكي تفهمه.' },
+        // Pronominal adverbs (Präpositionaladverbien)
+        davon: { badges: [['von + شيء', 'dat']], rule: 'تشير لشيء سبق ذكره مع الفعل/الصفة التي تأخذ von (مثل träumen von / erzählen von).', de: 'Ich habe noch nichts **davon** gehört.', ar: 'لم أسمع شيئاً عن ذلك بعد.' },
+        dazu: { badges: [['zu + شيء', 'dat']], rule: 'تشير لشيء مع zu (بالإضافة إلى ذلك / لهذا الغرض).', de: 'Was sagst du **dazu**?', ar: 'ما رأيك في ذلك؟' },
+        dafür: { badges: [['für + شيء', 'akk']], rule: 'تشير لشيء مع für (مقابل ذلك / مؤيد لـ / لهذا السبب).', de: 'Vielen Dank **dafür**!', ar: 'شكراً جزيلاً على ذلك!' },
+        darüber: { badges: [['über + شيء', 'akk']], rule: 'تشير لشيء مع über (مثل sich freuen über / sprechen über).', de: 'Ich freue mich sehr **darüber**.', ar: 'أنا سعيد جداً بذلك.' },
+        darauf: { badges: [['auf + شيء', 'akk']], rule: 'تشير لشيء مع auf (مثل warten auf / achten auf).', de: 'Achten Sie bitte **darauf**.', ar: 'انتبه لذلك من فضلك.' },
+        daraus: { badges: [['aus + شيء', 'dat']], rule: 'تشير لشيء مع aus (من ذلك / نتيجةً لذلك).', de: 'Man kann viel **daraus** lernen.', ar: 'يمكن تعلم الكثير من ذلك.' },
+        daran: { badges: [['an + شيء', 'akk']], rule: 'تشير لشيء مع an (مثل denken an / glauben an).', de: 'Denk bitte **daran**, pünktlich zu sein.', ar: 'تذكر من فضلك أن تأتي في الموعد.' },
+        dabei: { badges: [['bei + شيء', 'dat']], rule: 'بمعنى (أثناء ذلك / في هذا الصدد / مع ذلك).', de: 'Er las ein Buch und trank **dabei** Tee.', ar: 'قرأ كتاباً وشرب الشاي أثناء ذلك.' },
+        wobei: { badges: [['Nebensatz', 'pos']], rule: 'أداة ربط تشير للجملة السابقة (حيث / علماً بأن) — الفعل في النهاية.', de: 'Wir halfen ihm, **wobei** wir viel lernten.', ar: 'ساعدناه حيث تعلمنا الكثير.' },
+        wofür: { badges: [['Frage / Relativ', 'akk']], rule: 'تشير لشيء مع für (لأي شيء / الذي لأجله).', de: '**Wofür** interessierst du dich?', ar: 'بماذا تهتم؟' },
+        worüber: { badges: [['Frage / Relativ', 'akk']], rule: 'تشير لشيء مع über (عمّا / عن ماذا).', de: '**Worüber** sprecht ihr?', ar: 'عمّ تتحدثون؟' },
+        wovon: { badges: [['Frage / Relativ', 'dat']], rule: 'تشير لشيء مع von (من ماذا / الذي منه).', de: '**Wovon** handelt der Text?', ar: 'عمّ يدور النص؟' },
+        // Personal & Reflexive Pronouns
+        mich: { badges: [['Akkusativ', 'akk'], ['Reflexiv / Personal', 'pos']], rule: 'ضمير المفعول به للمتكلم (ich) في حالة Akkusativ، أو ضمير انعكاسي.', de: 'Er hat **mich** angerufen. / Ich freue **mich**.', ar: 'اتصل بي. / أنا سعيد.' },
+        dich: { badges: [['Akkusativ', 'akk'], ['Reflexiv / Personal', 'pos']], rule: 'ضمير المخاطب المفرد (du) في حالة Akkusativ، أو ضمير انعكاسي.', de: 'Ich sehe **dich** morgen. / Beeil **dich**!', ar: 'أراك غداً. / أسرع!' },
+        sich: { badges: [['Akkusativ', 'akk'], ['Dativ', 'dat'], ['Reflexiv', 'pos']], rule: 'ضمير انعكاسي للغائب (er/sie/es/sie) أو صيغة الاحترام (Sie) في Akkusativ و Dativ.', de: 'Sie interessieren **sich** für Musik.', ar: 'هم يهتمون بالموسيقى.' },
+        uns: { badges: [['Akkusativ', 'akk'], ['Dativ', 'dat'], ['Reflexiv / Personal', 'pos']], rule: 'ضمير المتكلم الجمع (wir) في حالتي Akkusativ و Dativ، وأيضاً انعكاسي.', de: 'Er hilft **uns** gern. / Wir treffen **uns** um 8.', ar: 'يساعدنا بسرور. / نلتقي الساعة 8.' },
+        euch: { badges: [['Akkusativ', 'akk'], ['Dativ', 'dat'], ['Reflexiv / Personal', 'pos']], rule: 'ضمير المخاطب الجمع (ihr) في حالتي Akkusativ و Dativ، وأيضاً انعكاسي.', de: 'Ich danke **euch** für die Hilfe!', ar: 'أشكركم على المساعدة!' },
+        mir: { badges: [['Dativ', 'dat'], ['Reflexiv / Personal', 'pos']], rule: 'ضمير المتكلم المفرد (ich) في حالة Dativ (لي / معي).', de: 'Das Buch gefällt **mir** sehr.', ar: 'الكتاب يعجبني كثيراً.' },
+        dir: { badges: [['Dativ', 'dat'], ['Reflexiv / Personal', 'pos']], rule: 'ضمير المخاطب المفرد (du) في حالة Dativ (لك / معك).', de: 'Wie geht es **dir**?', ar: 'كيف حالك؟' },
+        ihm: { badges: [['Dativ', 'dat']], rule: 'ضمير الغائب المذكر/المحايد (er / es) في حالة Dativ.', de: 'Ich gebe **ihm** das Buch zurück.', ar: 'أعيد له الكتاب.' },
+        ihr: { badges: [['Dativ', 'dat'], ['Nominativ', 'nom']], rule: 'في Dativ: للمؤنث (sie ← لها)؛ أو ضمير جمع المخاطب (أنتم)؛ أو ملكية (لها / لهم).', de: 'Er schenkt **ihr** Blumen.', ar: 'يهديها وروداً.' },
+        ihnen: { badges: [['Dativ', 'dat']], rule: 'ضمير الغائب الجمع (sie ← لهم / لهن) في حالة Dativ (يُكتب بحرف صغير).', de: 'Das Haus gehört **ihnen**.', ar: 'المنزل يخصهم.' },
+        Ihnen: { badges: [['Dativ', 'dat'], ['Höflichkeitsform', 'pos']], rule: 'ضمير الاحترام (Sie ← لحضرتك / لحضرتكم) في حالة Dativ — يُكتب دائماً بحرف كبير.', de: 'Kann ich **Ihnen** helfen?', ar: 'هل يمكنني مساعدتك؟' },
+      };
+
+      const ADJ_TABLES = {
+        def: {
+          label: 'der / die / das',
+          rows: [
+            ['Nominativ', 'k-nom', 'der gute (-e)', 'die gute (-e)', 'das gute (-e)', 'die guten (-en)'],
+            ['Akkusativ', 'k-akk', 'den guten (-en)', 'die gute (-e)', 'das gute (-e)', 'die guten (-en)'],
+            ['Dativ', 'k-dat', 'dem guten (-en)', 'der guten (-en)', 'dem guten (-en)', 'den guten (-en)'],
+            ['Genitiv', 'k-gen', 'des guten (-en)', 'der guten (-en)', 'des guten (-en)', 'der guten (-en)'],
+          ],
+          ex: 'Der neue Kollege hilft dem alten Freund.',
+        },
+        indef: {
+          label: 'ein / kein / mein',
+          rows: [
+            ['Nominativ', 'k-nom', 'ein guter (-er)', 'eine gute (-e)', 'ein gutes (-es)', 'meine guten (-en)'],
+            ['Akkusativ', 'k-akk', 'einen guten (-en)', 'eine gute (-e)', 'ein gutes (-es)', 'meine guten (-en)'],
+            ['Dativ', 'k-dat', 'einem guten (-en)', 'einer guten (-en)', 'einem guten (-en)', 'meinen guten (-en)'],
+            ['Genitiv', 'k-gen', 'eines guten (-en)', 'einer guten (-en)', 'eines guten (-en)', 'meiner guten (-en)'],
+          ],
+          ex: 'Ich suche einen ruhigen Platz in einer schönen Stadt.',
+        },
+        zero: {
+          label: 'بدون أداة',
+          rows: [
+            ['Nominativ', 'k-nom', 'guter (-er)', 'gute (-e)', 'gutes (-es)', 'gute (-e)'],
+            ['Akkusativ', 'k-akk', 'guten (-en)', 'gute (-e)', 'gutes (-es)', 'gute (-e)'],
+            ['Dativ', 'k-dat', 'gutem (-em)', 'guter (-er)', 'gutem (-em)', 'guten (-en)'],
+            ['Genitiv', 'k-gen', 'guten (-en)', 'guter (-er)', 'guten (-en)', 'guter (-er)'],
+          ],
+          ex: 'Frischer Kaffee und kaltes Wasser stehen bereit.',
+        },
+      };
+
+      function gramLookup(rawOpt) {
+        // Strip leading numbering/letter prefixes such as "28a)", "21b)", "a)", "(a)", etc.
+        const stripped = String(rawOpt || '')
+          .trim()
+          .replace(/^(?:\(\s*\d*\s*[a-z]\s*\)|\d+\s*[a-z]\s*[\).:]?|[a-z]\s*[\).:])\s*/i, '')
+          .replace(/[.,;:!?()„"‚']/g, '')
+          .trim();
+        if (!stripped) return null;
+        if (GRAMMAR_DB[stripped]) return GRAMMAR_DB[stripped];
+        const low = stripped.toLowerCase();
+        if (GRAMMAR_DB[low]) return GRAMMAR_DB[low];
+        // Handle multi-word options (e.g. "wegen des", "sowohl ... als auch")
+        const tokens = stripped.split(/\s+/).filter(Boolean);
+        for (const t of tokens) {
+          if (GRAMMAR_DB[t]) return GRAMMAR_DB[t];
+          if (GRAMMAR_DB[t.toLowerCase()]) return GRAMMAR_DB[t.toLowerCase()];
+        }
+        return null;
+      }
+
+      function gramFormatDe(str) {
+        return esc(str).replace(/\*\*([^*]+)\*\*/g, '<mark>$1</mark>');
+      }
+
+      function renderGramModal() {
+        const old = document.getElementById('gram-backdrop');
+        if (!gramModal || view !== 'exam' || !cur || !get(cur)) {
+          if (old) old.remove();
+          return;
+        }
+        const b = get(cur), x = b.x, s = st(cur), i = gramModal.i;
+        if (x.part !== 'SB1') {
+          gramModal = null;
+          if (old) old.remove();
+          return;
+        }
+        const num = qNum(x, i);
+        const optList = opts(x, s.v, i);
+        const adj = ADJ_TABLES[gramModal.adjTab] || ADJ_TABLES.def;
+        const wrap = old || document.createElement('div');
+        wrap.id = 'gram-backdrop';
+        wrap.className = 'gram-backdrop';
+        wrap.removeAttribute('data-a');
+        wrap.innerHTML = `<div class="gram-modal" role="dialog" aria-label="قواعد اختيارات السؤال ${esc(String(num))}">
+          <div class="gram-head">
+            <div>
+              <h3>📖 قواعد اختيارات السؤال ${esc(String(num))}</h3>
+              <div class="gram-sub">افهم · قارن · طبّق</div>
+            </div>
+            <button type="button" class="sm ghost" data-a="closeGrammar" aria-label="إغلاق">×</button>
+          </div>
+          <div class="gram-body">
+            <div class="gram-note">هذه أمثلة للتعلّم. قارن الكلمات، ثم اختر إجابتك بنفسك.</div>
+            <div class="gram-grid">
+              ${optList.map(([k, txt]) => {
+                const entry = gramLookup(txt);
+                const enc = encodeURIComponent(String(txt || '').trim());
+                if (!entry) {
+                  return `<div class="gram-card">
+                    <div class="gram-card-word"><span class="gram-word-txt">${esc(k)}) ${esc(txt)}</span></div>
+                    <div class="gram-rule">راجع معنى الكلمة وموقعها في الجملة.</div>
+                    <div class="vc-pop-links">
+                      <a href="https://www.duden.de/suchen/dudenonline/${enc}" target="_blank" rel="noopener noreferrer">Duden ↗</a>
+                      <a href="https://www.dwds.de/wb/${enc}" target="_blank" rel="noopener noreferrer">DWDS ↗</a>
+                    </div>
+                  </div>`;
+                }
+                return `<div class="gram-card">
+                  <div class="gram-card-word">
+                    <span class="gram-word-txt">${esc(k)}) ${esc(txt)}</span>
+                    <span class="gram-badges">${(entry.badges || []).map(([lbl, cls]) => `<span class="g-badge ${cls}">${esc(lbl)}</span>`).join('')}</span>
+                  </div>
+                  <div>
+                    <div class="gram-lbl">القاعدة باختصار</div>
+                    <div class="gram-rule">${esc(entry.rule)}</div>
+                  </div>
+                  <div class="gram-ex">
+                    <div class="gram-lbl">مثال توضيحي</div>
+                    <div class="gram-ex-de">${gramFormatDe(entry.de)}</div>
+                    <div class="gram-ex-ar">${esc(entry.ar)}</div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+
+            <div class="gram-adj-box">
+              <button type="button" class="gram-adj-hdr" data-a="toggleGramAdj">
+                <span>مرجع سريع: نهايات الصفات (Adjektivdeklination)</span>
+                <span>${gramModal.adjOpen ? '▲' : '▼'}</span>
+              </button>
+              ${gramModal.adjOpen ? `<div class="gram-adj-body">
+                <div class="gram-adj-tabs">
+                  ${Object.entries(ADJ_TABLES).map(([k, v]) => `<button type="button" class="sm ${gramModal.adjTab === k ? 'on' : ''}" data-a="gramAdjTab" data-t="${k}">${esc(v.label)}</button>`).join('')}
+                </div>
+                <table class="gram-adj-tbl">
+                  <thead><tr><th>Kasus</th><th>Mask.</th><th>Fem.</th><th>Neutr.</th><th>Plural</th></tr></thead>
+                  <tbody>
+                    ${adj.rows.map(([k, cls, m, f, n, pl]) => `<tr class="${cls}"><th>${esc(k)}</th><td>${esc(m)}</td><td>${esc(f)}</td><td>${esc(n)}</td><td>${esc(pl)}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+                <div class="gram-adj-ex">Beispiel: ${esc(adj.ex)}</div>
+              </div>` : ''}
+            </div>
+          </div>
+          <div class="gram-foot">
+            <button type="button" class="sm main" data-a="closeGrammar">إخفاء القواعد</button>
+          </div>
+        </div>`;
+        if (!old) document.body.appendChild(wrap);
+      }
+
       function draw(top) {
         const keep = {};
         if (!top)
@@ -29428,6 +31753,7 @@ ${rules}
             ['log', 'المراجعة'],
             ['daily', 'أخطائي اليومية'],
             ['speaking', 'Sprechen'],
+            ['vocab', VOCAB.length ? `مفرداتي (${VOCAB.length})` : 'مفرداتي'],
             ['audit', 'الفحص'],
             ['add', 'إضافة نموذج'],
           ]
@@ -29441,7 +31767,7 @@ ${rules}
         $('app').innerHTML =
           view == 'exam'
             ? examView()
-            : `<div class="page${view === 'speaking' ? ' is-wide' + (spSidebarCollapsed ? ' sp-collapsed' : '') : ''}">${{ bank: bankView, log: logView, daily: dailyView, speaking: speakingView, audit: auditView, add: addView }[view]()}</div>`;
+            : `<div class="page${view === 'bank' || view === 'speaking' ? ' is-wide' + (view === 'speaking' && spSidebarCollapsed ? ' sp-collapsed' : '') : ''}">${{ bank: bankView, log: logView, daily: dailyView, speaking: speakingView, vocab: vocabView, audit: auditView, add: addView }[view]()}</div>`;
         const pf = $('top-prog-fill');
         if (pf) {
           let pct = 0;
@@ -29623,6 +31949,7 @@ ${rules}
         },
         view: (d) => {
           ttsStop(true);
+          vcClosePopover();
           if (view === 'add' && $('raw')) draftRaw = $('raw').value;
           view = d.v;
           rev = null;
@@ -29649,7 +31976,11 @@ ${rules}
         },
         filt: (d) => {
           filt = d.p;
-          draw(true);
+          draw();
+          setTimeout(() => {
+            const panel = document.getElementById('bank-models-panel');
+            if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 30);
         },
         bstatus: (d) => {
           bankStatus = d.v === 'new' || d.v === 'done' ? d.v : 'all';
@@ -29690,6 +32021,21 @@ ${rules}
           save();
           draw();
           toast('تم مسح التظليلات.', 'ok');
+        },
+        toggleHint: (d) => {
+          if (!d.k) return;
+          hintOpen[d.k] = !hintOpen[d.k];
+          draw();
+        },
+        clearSlot: (d) => {
+          const b = get(cur);
+          if (!b) return;
+          const s = st(cur);
+          if (s.done) return;
+          const idx = +d.i;
+          delete s.a[idx];
+          act = idx;
+          draw();
         },
         sectoggle: () => {
           if (secRunning) {
@@ -29811,7 +32157,17 @@ ${rules}
           e.mastered = !e.mastered;
           saveDaily();
           draw();
-          if (e.mastered) toast('تم تحديد السؤال كمتقن ✓', 'ok');
+          if (e.mastered) {
+            toast('تم تحديد السؤال كمتقن ✓', 'ok');
+            if (dailyQuiz && !dailyQuiz.done && dailyQuiz.items[dailyQuiz.idx]?.id === e.id) {
+              const targetIdx = dailyQuiz.idx;
+              setTimeout(() => {
+                if (dailyQuiz && !dailyQuiz.done && dailyQuiz.idx === targetIdx) {
+                  A.dquizNext();
+                }
+              }, 250);
+            }
+          }
         },
         ddel: (d) => {
           dailyErrors = dailyErrors.filter((x) => x.id !== d.id);
@@ -29993,6 +32349,187 @@ ${rules}
           ttsStop(true);
           spTab = d.v === 'dialogue' || d.v === 'teil3' ? d.v : 'passage';
           draw(true);
+        },
+        vcPopClose: () => {
+          vcClosePopover();
+        },
+        syncNow: () => {
+          if (typeof syncManualCheck === 'function') syncManualCheck();
+        },
+        openGrammar: (d) => {
+          gramModal = { i: +d.i, adjOpen: gramModal?.adjOpen || false, adjTab: gramModal?.adjTab || 'def' };
+          renderGramModal();
+        },
+        closeGrammar: () => {
+          gramModal = null;
+          renderGramModal();
+        },
+        toggleGramAdj: () => {
+          if (!gramModal) return;
+          gramModal.adjOpen = !gramModal.adjOpen;
+          renderGramModal();
+        },
+        gramAdjTab: (d) => {
+          if (!gramModal || !d.t) return;
+          gramModal.adjTab = d.t;
+          renderGramModal();
+        },
+        vcPopRetry: () => {
+          vcRunLookup();
+        },
+        copyKey: (d) => {
+          if (!d.txt) return;
+          copyText(d.txt, 'تم نسخ مفتاح الحل ✅');
+        },
+        vcOptTr: (d, el) => {
+          if (!d.txt) return;
+          const rect = el ? el.getBoundingClientRect() : null;
+          const clean = String(d.txt).replace(/^[„"‚'«]+|[""»'.,;:!?]+$/g, '').trim();
+          if (clean.length < 2) return;
+          const ctx = vcContextInfo();
+          vcPopState = {
+            word: clean,
+            ar: '',
+            deDef: '',
+            pos: '',
+            sentence: clean,
+            source: ctx.source,
+            section: ctx.section,
+            loadingAr: true,
+            loadingDe: vcIsSingleOrPair(clean),
+            deLong: !vcIsSingleOrPair(clean),
+            errAr: false,
+            errDe: false,
+            rect,
+          };
+          vcRunLookup();
+        },
+        vcPopSpeak: () => {
+          if (vcPopState?.word) vcSpeak(vcPopState.word);
+        },
+        vcPopSave: () => {
+          if (!vcPopState) return;
+          const arVal = (document.getElementById('vc-pop-ar-in')?.value ?? vcPopState.ar ?? '').trim();
+          const deVal = (document.getElementById('vc-pop-de-in')?.value ?? vcPopState.deDef ?? '').trim();
+          const idx = VOCAB.findIndex((v) => v.word.toLowerCase() === vcPopState.word.toLowerCase());
+          if (idx >= 0) {
+            VOCAB[idx] = {
+              ...VOCAB[idx],
+              ar: arVal || VOCAB[idx].ar,
+              deDef: deVal || VOCAB[idx].deDef,
+              pos: vcPopState.pos || VOCAB[idx].pos,
+              sentence: vcPopState.sentence || VOCAB[idx].sentence,
+              source: vcPopState.source || VOCAB[idx].source,
+              section: vcPopState.section || VOCAB[idx].section,
+            };
+            saveVocab();
+            toast(`تم تحديث «${vcPopState.word}» في دفترك ✓`, 'ok');
+          } else {
+            VOCAB.unshift({
+              id: 'vc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              word: vcPopState.word,
+              ar: arVal,
+              deDef: deVal,
+              pos: vcPopState.pos || '',
+              sentence: vcPopState.sentence || '',
+              source: vcPopState.source || '',
+              section: vcPopState.section || 'عام',
+              createdAt: new Date().toISOString(),
+            });
+            saveVocab();
+            toast(`تمت إضافة «${vcPopState.word}» إلى مفرداتي ✓`, 'ok');
+          }
+          vcClosePopover();
+          if (view === 'vocab') draw();
+          else {
+            const navBtn = document.querySelector('#nav [data-v="vocab"]');
+            if (navBtn) navBtn.textContent = VOCAB.length ? `مفرداتي (${VOCAB.length})` : 'مفرداتي';
+          }
+        },
+        vcTab: (d) => {
+          vcTab = d.v === 'flash' || d.v === 'quiz' ? d.v : 'list';
+          vcEditId = null;
+          vcFlashFlip = false;
+          draw(true);
+        },
+        vcSec: (d) => {
+          vcSecFilter = d.v || 'ALL';
+          vcFlashIdx = 0;
+          vcFlashOrder = [];
+          draw();
+        },
+        vcSpeak: (d) => {
+          if (d.w) vcSpeak(d.w);
+        },
+        vcEdit: (d) => {
+          vcEditId = vcEditId === d.id ? null : d.id;
+          draw();
+        },
+        vcEditCancel: () => {
+          vcEditId = null;
+          draw();
+        },
+        vcEditSave: (d) => {
+          const item = VOCAB.find((v) => v.id === d.id);
+          if (!item) return;
+          item.ar = (document.getElementById('vc-ed-ar')?.value ?? '').trim();
+          item.deDef = (document.getElementById('vc-ed-de')?.value ?? '').trim();
+          item.pos = (document.getElementById('vc-ed-pos')?.value ?? '').trim();
+          item.sentence = (document.getElementById('vc-ed-sent')?.value ?? '').trim();
+          saveVocab();
+          vcEditId = null;
+          draw();
+          toast('تم حفظ التعديلات ✓', 'ok');
+        },
+        vcDel: (d) => {
+          const item = VOCAB.find((v) => v.id === d.id);
+          if (!item || !confirm(`حذف «${item.word}» من دفتر المفردات؟`)) return;
+          VOCAB = VOCAB.filter((v) => v.id !== d.id);
+          saveVocab();
+          vcFlashOrder = [];
+          draw();
+          toast(`تم حذف «${item.word}».`, 'warn');
+        },
+        vcFlashFlip: () => {
+          vcFlashFlip = !vcFlashFlip;
+          draw();
+        },
+        vcFlashStep: (d) => {
+          vcFlashIdx = Math.max(0, vcFlashIdx + Number(d.d));
+          vcFlashFlip = false;
+          draw();
+        },
+        vcFlashShuffle: () => {
+          const q = vcSearch.trim().toLowerCase();
+          const filtered = VOCAB.filter((v) => {
+            if (vcSecFilter !== 'ALL' && (v.section || 'عام') !== vcSecFilter) return false;
+            if (q && ![v.word, v.ar, v.deDef, v.sentence, v.source].some((s) => String(s || '').toLowerCase().includes(q))) return false;
+            return true;
+          });
+          vcFlashOrder = shuffleArr(filtered.map((x) => x.id));
+          vcFlashIdx = 0;
+          vcFlashFlip = false;
+          draw();
+        },
+        vcQuizStart: (d) => {
+          vcStartQuiz(d.m || vcQuizMode);
+        },
+        vcQuizPick: (d) => {
+          if (!vcQuiz || vcQuiz.done) return;
+          const it = vcQuiz.items[vcQuiz.idx];
+          if (vcQuiz.answers[it.entry.id]) return;
+          vcQuiz.answers[it.entry.id] = d.id;
+          draw();
+        },
+        vcQuizNext: () => {
+          if (!vcQuiz) return;
+          if (vcQuiz.idx + 1 < vcQuiz.items.length) vcQuiz.idx++;
+          else vcQuiz.done = true;
+          draw(true);
+        },
+        vcExport: () => {
+          download('telc-vocab-backup.json', VOCAB);
+          toast(`تم تصدير ${VOCAB.length} كلمة بنجاح ✅`, 'ok');
         },
         spCopyText: (d) => {
           if (!d.txt) return;
@@ -30345,9 +32882,34 @@ ${rules}
       };
 
       document.addEventListener('click', (e) => {
+        if (gramModal && e.target?.id === 'gram-backdrop') {
+          gramModal = null;
+          renderGramModal();
+          return;
+        }
+        const sel = window.getSelection?.();
+        const hasSel = Boolean(sel && sel.toString().trim().length > 0);
+        if (vcPopState && !e.target.closest?.('#vc-pop') && !e.target.closest?.('.opt-tr-btn')) {
+          if (!hasSel) vcClosePopover();
+        }
+        // Dedicated translate button inside option cards must never trigger answer selection
+        const trBtn = e.target.closest?.('.opt-tr-btn');
+        if (trBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (A.vcOptTr) A.vcOptTr(trBtn.dataset, trBtn);
+          return;
+        }
+        // Drag handle clicks never trigger answer selection
+        if (e.target.closest?.('.drag-handle')) return;
+        // Ignore answer/question clicks whenever the user has highlighted text
+        if (hasSel && e.target.closest?.('.opt, label.opt, [data-a="assign"], [data-a="act"]')) {
+          if (e.target.closest?.('label.opt')) e.preventDefault();
+          return;
+        }
         if (e.target.closest('select,input,option,textarea')) return;
         const el = e.target.closest('[data-a]');
-        if (el && !el.disabled && A[el.dataset.a]) {
+        if (el && !el.disabled && el.getAttribute('aria-disabled') !== 'true' && A[el.dataset.a]) {
           A[el.dataset.a](el.dataset, el);
         }
       });
@@ -30359,6 +32921,17 @@ ${rules}
         } else if ('note' in e.target.dataset) {
           P.notes[e.target.dataset.note] = e.target.value;
           save();
+        } else if ('vcsearch' in e.target.dataset) {
+          vcSearch = e.target.value;
+          vcFlashIdx = 0;
+          vcFlashOrder = [];
+          const pos = e.target.selectionStart;
+          draw();
+          const ni = document.querySelector('[data-vcsearch]');
+          if (ni) {
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (_) {}
+          }
         } else if ('spsearch' in e.target.dataset) {
           spSearch = e.target.value;
           const pos = e.target.selectionStart;
@@ -30391,32 +32964,45 @@ ${rules}
       );
 
       function handleTextHighlight(e) {
-        if (view !== 'exam' || !hlMode) return;
-        const b = get(cur);
-        if (!b || !['LV1', 'LV2', 'LV3'].includes(b.x.part)) return;
-        const key = b.id + '#' + st(b.id).v;
+        if (e.target.closest?.('#vc-pop, .opt-tr-btn, .hint-btn, .slot-clear-btn, input, textarea, select')) return;
         const sel = window.getSelection?.();
         const txt = sel ? sel.toString().trim() : '';
-        if (txt.length >= 2 && txt.length <= 220 && e.target.closest?.('.col.t .de')) {
-          const arr = (P.hl[key] ||= []);
-          if (!arr.includes(txt)) {
-            arr.push(txt);
-            save();
+
+        // Existing yellow highlighter mode in exam passages takes priority when toggled on
+        if (view === 'exam' && hlMode) {
+          const b = get(cur);
+          if (!b || !['LV1', 'LV2', 'LV3'].includes(b.x.part)) return;
+          const key = b.id + '#' + st(b.id).v;
+          if (txt.length >= 2 && txt.length <= 220 && e.target.closest?.('.col.t .de')) {
+            const arr = (P.hl[key] ||= []);
+            if (!arr.includes(txt)) {
+              arr.push(txt);
+              save();
+            }
+            try {
+              sel.removeAllRanges();
+            } catch (_) {}
+            draw();
+            return;
           }
-          try {
-            sel.removeAllRanges();
-          } catch (_) {}
-          draw();
+          const mk = e.target.closest?.('mark.user-hl');
+          if (mk && (!sel || sel.isCollapsed)) {
+            const val = mk.dataset.hl;
+            if (P.hl[key]) {
+              P.hl[key] = P.hl[key].filter((x) => x !== val);
+              if (!P.hl[key].length) delete P.hl[key];
+              save();
+              draw();
+            }
+          }
           return;
         }
-        const mk = e.target.closest?.('mark.user-hl');
-        if (mk && (!sel || sel.isCollapsed)) {
-          const val = mk.dataset.hl;
-          if (P.hl[key]) {
-            P.hl[key] = P.hl[key].filter((x) => x !== val);
-            if (!P.hl[key].length) delete P.hl[key];
-            save();
-            draw();
+
+        // Smart Wortschatz dual lookup popover (German-German + Arabic) on text selection (supports long chunks)
+        if (txt.length >= 2 && txt.length <= 1800 && (view === 'exam' || view === 'speaking')) {
+          const inReadable = e.target.closest?.('.col.t .de, .col.q, .opt, label.opt, .opt-txt, .sp-read-body, .sp-turn-de, .sp-bullets, .t3-phrase-de');
+          if (inReadable) {
+            vcOpenPopoverForSelection(txt, sel);
           }
         }
       }
@@ -30479,6 +33065,35 @@ ${rules}
                   `تم استيراد التمارين ✅ (جديد: ${res.added}، محدّث: ${res.updated}${res.skipped ? '، متجاوز: ' + res.skipped : ''})`,
                   'ok',
                 );
+              } else if (d.imp == 'v') {
+                const list = Array.isArray(j) ? j : Array.isArray(j?.vocab) ? j.vocab : null;
+                if (!list) throw new Error('ملف المفردات يجب أن يكون مصفوفة JSON.');
+                let added = 0, updated = 0;
+                list.forEach((raw) => {
+                  const word = String(raw?.word || '').trim();
+                  if (!word) return;
+                  const idx = VOCAB.findIndex((x) => x.word.toLowerCase() === word.toLowerCase());
+                  const entry = {
+                    id: raw.id || 'vc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    word,
+                    ar: String(raw.ar || '').trim(),
+                    deDef: String(raw.deDef || '').trim(),
+                    pos: String(raw.pos || '').trim(),
+                    sentence: String(raw.sentence || '').trim(),
+                    source: String(raw.source || '').trim(),
+                    section: String(raw.section || 'عام').trim(),
+                    createdAt: raw.createdAt || new Date().toISOString(),
+                  };
+                  if (idx >= 0) {
+                    VOCAB[idx] = { ...VOCAB[idx], ...entry, id: VOCAB[idx].id };
+                    updated++;
+                  } else {
+                    VOCAB.push(entry);
+                    added++;
+                  }
+                });
+                saveVocab();
+                say(`تم استيراد المفردات ✅ (جديد: ${added}، محدّث: ${updated})`, 'ok');
               } else {
                 if (!j || typeof j !== 'object' || !j.log || !j.best)
                   throw new Error('هذا الملف ليس نسخة تقدم صالحة (يجب أن يحتوي على log و best).');
@@ -30555,6 +33170,14 @@ ${rules}
 
         if (e.key === 'Escape') {
           let changed = false;
+          if (gramModal) {
+            gramModal = null;
+            renderGramModal();
+            return;
+          }
+          if (vcPopState) {
+            vcClosePopover();
+          }
           if (ttsMode) {
             ttsStop();
             changed = true;
@@ -30621,8 +33244,328 @@ ${rules}
         }
       });
 
+      // HTML5 Drag-and-Drop for Matching Tasks (LV1 / LV3) alongside click-to-assign
+      let draggedOptKey = null;
+      document.addEventListener('dragstart', (e) => {
+        const handle = e.target.closest?.('[data-drag-k]');
+        if (!handle) return;
+        const card = handle.closest('.opt');
+        if (card?.getAttribute('aria-disabled') === 'true') {
+          e.preventDefault();
+          return;
+        }
+        draggedOptKey = handle.dataset.dragK;
+        if (card) card.classList.add('is-dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', draggedOptKey); } catch (_) {}
+          if (card && e.dataTransfer.setDragImage) {
+            try { e.dataTransfer.setDragImage(card, 24, 20); } catch (_) {}
+          }
+        }
+      });
+      document.addEventListener('dragend', (e) => {
+        draggedOptKey = null;
+        document.querySelectorAll('.is-dragging').forEach((n) => n.classList.remove('is-dragging'));
+        document.querySelectorAll('.is-dragover').forEach((n) => n.classList.remove('is-dragover'));
+      });
+      document.addEventListener('dragover', (e) => {
+        if (!draggedOptKey || view !== 'exam') return;
+        const slot = e.target.closest?.('[data-drop]');
+        if (!slot) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        slot.classList.add('is-dragover');
+      });
+      document.addEventListener('dragleave', (e) => {
+        const slot = e.target.closest?.('[data-drop]');
+        if (slot && !slot.contains(e.relatedTarget)) slot.classList.remove('is-dragover');
+      });
+      document.addEventListener('drop', (e) => {
+        const slot = e.target.closest?.('[data-drop]');
+        if (!slot || view !== 'exam') return;
+        e.preventDefault();
+        slot.classList.remove('is-dragover');
+        const key = draggedOptKey || e.dataTransfer?.getData('text/plain');
+        draggedOptKey = null;
+        if (!key) return;
+        const b = get(cur);
+        if (!b || !matching(b.x)) return;
+        const s = st(cur);
+        if (s.done) return;
+        const targetIdx = +slot.dataset.drop;
+        if (Number.isNaN(targetIdx)) return;
+        // Move heading cleanly if already used in another slot (except 'x')
+        if (key !== 'x') {
+          s.a.forEach((v, idx) => {
+            if (idx !== targetIdx && v === key) delete s.a[idx];
+          });
+        }
+        s.a[targetIdx] = key;
+        act = targetIdx;
+        if (studyMode === 'practice' && key !== ans(b.x, s.v, targetIdx)) {
+          record(b, targetIdx, key, s.v);
+          logDailyError(b, s.v, targetIdx, key);
+          appendMistakeNote(b, s.v, targetIdx, key);
+          save();
+        }
+        draw();
+      });
+
+      /* ============================================================
+         Firebase Realtime Database Cloud Sync (Desktop ↔ Mobile)
+         ============================================================ */
+      const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyDNMvWlR4ZHdGnLHcyHeOx25kJjt_fypVw',
+        authDomain: 'telc-b2-traine.firebaseapp.com',
+        databaseURL: 'https://telc-b2-traine-default-rtdb.europe-west1.firebasedatabase.app',
+        projectId: 'telc-b2-traine',
+        storageBucket: 'telc-b2-traine.firebasestorage.app',
+        messagingSenderId: '977404212150',
+        appId: '1:977404212150:web:470c84ffb526e50c360717',
+        measurementId: 'G-0227T4NNJV',
+      };
+      const SYNC_LAST_KEY = 'telc_sync_last_updated';
+      const SYNC_PATH = 'telc_sync/main';
+      let syncDb = null;
+      let syncRef = null;
+      let syncPushTimer = 0;
+      let isApplyingRemote = false;
+      let syncStatus = 'off'; // 'ok' | 'sync' | 'off'
+
+      function isSyncKey(k) {
+        return k === 'telcB2' || (typeof k === 'string' && k.startsWith('telc_') && k !== SYNC_LAST_KEY);
+      }
+      function getLocalSyncTs() {
+        try {
+          return Number(localStorage.getItem(SYNC_LAST_KEY)) || 0;
+        } catch (_) {
+          return 0;
+        }
+      }
+      function setSyncStatus(st) {
+        syncStatus = st;
+        const badge = document.getElementById('sync-badge');
+        if (!badge) return;
+        badge.classList.remove('is-ok', 'is-sync', 'is-off');
+        const lbl = badge.querySelector('.sync-lbl');
+        if (st === 'ok') {
+          badge.classList.add('is-ok');
+          if (lbl) lbl.textContent = 'مزامَن ✓';
+        } else if (st === 'sync') {
+          badge.classList.add('is-sync');
+          if (lbl) lbl.textContent = 'جاري المزامنة...';
+        } else {
+          badge.classList.add('is-off');
+          if (lbl) lbl.textContent = 'أوفلاين';
+        }
+      }
+      function syncCollectLocal() {
+        const data = {};
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (isSyncKey(k)) data[k] = localStorage.getItem(k);
+          }
+        } catch (_) {}
+        return data;
+      }
+      function syncHasLocalData(data) {
+        return Object.keys(data || {}).length > 0;
+      }
+      function syncReloadState() {
+        try {
+          const pRaw = localStorage.getItem(KEY);
+          if (pRaw) {
+            const parsed = JSON.parse(pRaw);
+            if (parsed && typeof parsed === 'object') {
+              P = {
+                best: parsed.best || {},
+                log: parsed.log || {},
+                notes: parsed.notes || {},
+                hl: parsed.hl || {},
+                extra: Array.isArray(parsed.extra) ? parsed.extra : [],
+                dataVer: parsed.dataVer || DATA_VERSION,
+              };
+            }
+          }
+        } catch (_) {}
+        try {
+          const dRaw = localStorage.getItem(DAILY_KEY);
+          const arr = dRaw ? JSON.parse(dRaw) : null;
+          if (Array.isArray(arr)) dailyErrors = arr;
+        } catch (_) {}
+        try {
+          const sRaw = localStorage.getItem(SPEAK_KEY);
+          const obj = sRaw ? JSON.parse(sRaw) : null;
+          if (obj && typeof obj === 'object') spState = { done: obj.done || {} };
+        } catch (_) {}
+        try {
+          const vRaw = localStorage.getItem(VOCAB_KEY);
+          const arr = vRaw ? JSON.parse(vRaw) : null;
+          if (Array.isArray(arr)) VOCAB = arr;
+        } catch (_) {}
+        try {
+          const mRaw = localStorage.getItem('telc_mode');
+          if (mRaw) {
+            const m = JSON.parse(mRaw);
+            if (m === 'practice' || m === 'exam') studyMode = m;
+          }
+        } catch (_) {}
+        try {
+          const fRaw = localStorage.getItem(FONT_KEY);
+          if (fRaw) {
+            const px = Math.max(14, Math.min(22, Number(fRaw) || 17.5));
+            deFont = px;
+            document.documentElement.style.setProperty('--de-size', px + 'px');
+          }
+        } catch (_) {}
+        try {
+          const dk = localStorage.getItem('telc_dark');
+          if (dk === '1' || dk === '0') document.documentElement.dataset.theme = dk === '1' ? 'dark' : 'light';
+        } catch (_) {}
+        try {
+          build();
+          draw();
+        } catch (_) {}
+      }
+      function syncApplyRemote(remote) {
+        if (!remote || typeof remote !== 'object' || !remote.data) return;
+        isApplyingRemote = true;
+        try {
+          for (const [k, v] of Object.entries(remote.data)) {
+            if (isSyncKey(k) && typeof v === 'string') {
+              localStorage.setItem(k, v);
+            }
+          }
+          if (remote.lastUpdated) {
+            localStorage.setItem(SYNC_LAST_KEY, String(remote.lastUpdated));
+          }
+          syncReloadState();
+          setSyncStatus('ok');
+        } catch (_) {
+          setSyncStatus('off');
+        } finally {
+          isApplyingRemote = false;
+        }
+      }
+      function syncPushNow() {
+        if (isApplyingRemote || !syncRef) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          setSyncStatus('off');
+          return;
+        }
+        const data = syncCollectLocal();
+        if (!syncHasLocalData(data)) return;
+        const ts = Date.now();
+        setSyncStatus('sync');
+        try {
+          localStorage.setItem(SYNC_LAST_KEY, String(ts));
+        } catch (_) {}
+        syncRef
+          .set({ data, lastUpdated: ts })
+          .then(() => {
+            setSyncStatus('ok');
+          })
+          .catch(() => {
+            setSyncStatus('off');
+          });
+      }
+      function syncSchedulePush() {
+        if (isApplyingRemote || !syncRef) return;
+        clearTimeout(syncPushTimer);
+        setSyncStatus('sync');
+        syncPushTimer = setTimeout(() => {
+          syncPushNow();
+        }, 600);
+      }
+      function syncManualCheck() {
+        const last = getLocalSyncTs();
+        const timeStr = last ? new Date(last).toLocaleTimeString('ar-EG') : 'لم تتم بعد';
+        if (!syncRef) {
+          setSyncStatus('off');
+          toast(`أوفلاين — العمل محلي فقط (آخر مزامنة: ${timeStr})`, 'warn');
+          return;
+        }
+        setSyncStatus('sync');
+        syncRef
+          .once('value')
+          .then((snap) => {
+            const remote = snap.val();
+            const localTs = getLocalSyncTs();
+            if (!remote || !remote.data) {
+              syncPushNow();
+              toast('تم رفع البيانات المحلية للسحابة ✓', 'ok');
+            } else if ((Number(remote.lastUpdated) || 0) > localTs) {
+              syncApplyRemote(remote);
+              toast(`تم تحديث البيانات من السحابة ✓ (${new Date(remote.lastUpdated).toLocaleTimeString('ar-EG')})`, 'ok');
+            } else {
+              setSyncStatus('ok');
+              toast(`مزامَن بالكامل ✓ (آخر تحديث: ${timeStr})`, 'ok');
+            }
+          })
+          .catch(() => {
+            setSyncStatus('off');
+            toast(`تعذر الاتصال بـ Firebase — آخر مزامنة: ${timeStr}`, 'warn');
+          });
+      }
+      function initFirebaseSync() {
+        if (typeof window === 'undefined' || !window.firebase || !window.firebase.database) {
+          setSyncStatus('off');
+          return;
+        }
+        try {
+          if (!window.firebase.apps?.length) {
+            window.firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          syncDb = window.firebase.database();
+          syncRef = syncDb.ref(SYNC_PATH);
+          syncDb.ref('.info/connected').on('value', (snap) => {
+            if (snap.val() === true) {
+              setSyncStatus(syncPushTimer ? 'sync' : 'ok');
+            } else {
+              setSyncStatus('off');
+            }
+          });
+          syncRef.on(
+            'value',
+            (snap) => {
+              const remote = snap.val();
+              const localTs = getLocalSyncTs();
+              if (!remote || !remote.data) {
+                const localData = syncCollectLocal();
+                if (syncHasLocalData(localData)) {
+                  syncPushNow();
+                } else {
+                  setSyncStatus('ok');
+                }
+                return;
+              }
+              const remoteTs = Number(remote.lastUpdated) || 0;
+              if (remoteTs > localTs) {
+                syncApplyRemote(remote);
+              } else {
+                setSyncStatus('ok');
+              }
+            },
+            () => {
+              setSyncStatus('off');
+            },
+          );
+          window.addEventListener('online', () => {
+            syncManualCheck();
+          });
+          window.addEventListener('offline', () => {
+            setSyncStatus('off');
+          });
+        } catch (_) {
+          setSyncStatus('off');
+        }
+      }
+
       build();
       draw(true);
+      initFirebaseSync();
     </script>
   </body>
 </html>
