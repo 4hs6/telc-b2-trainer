@@ -4094,6 +4094,150 @@
         background: #ef4444;
         box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
       }
+      /* HV Logical Mnemonic Card (Richtig Core Story + Falsch Traps) */
+      .hv-mnem-wrap {
+        margin-bottom: 12px;
+      }
+      .hv-mnem-toggle {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--line-strong);
+        background: var(--card-alt);
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 13.5px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .hv-mnem-toggle:hover {
+        border-color: var(--acc);
+        background: var(--acc-soft);
+      }
+      .hv-mnem-toggle.on {
+        border-color: var(--acc);
+        background: var(--acc-soft);
+        color: var(--acc);
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+      .hv-mnem-panel {
+        border: 1px solid var(--acc);
+        border-top: none;
+        border-radius: 0 0 12px 12px;
+        padding: 13px 14px;
+        background: var(--card);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .hv-mnem-sec {
+        border-radius: 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+      }
+      .hv-mnem-sec.is-r {
+        background: var(--ok-soft);
+        border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+      }
+      .hv-mnem-sec.is-f {
+        background: var(--no-soft);
+        border-color: color-mix(in srgb, var(--no) 35%, transparent);
+      }
+      .hv-mnem-hdr {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 7px;
+      }
+      .hv-mnem-sec.is-r .hv-mnem-hdr { color: var(--ok); }
+      .hv-mnem-sec.is-f .hv-mnem-hdr { color: var(--no); }
+      .hv-mnem-story {
+        font-family: var(--font-de);
+        direction: ltr;
+        text-align: left;
+        font-size: 13.5px;
+        line-height: 1.65;
+        color: var(--ink);
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        unicode-bidi: plaintext;
+      }
+      .hv-mnem-ar {
+        margin-top: 7px;
+        font-size: 13px;
+        line-height: 1.65;
+        color: var(--ink);
+        direction: rtl;
+        text-align: right;
+        unicode-bidi: plaintext;
+      }
+      .hv-mnem-maps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .hv-map-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 99px;
+        font-size: 12px;
+        background: var(--card);
+        border: 1px solid var(--line-strong);
+        color: var(--ink);
+        unicode-bidi: plaintext;
+      }
+      .hv-map-chip b {
+        color: var(--acc);
+      }
+      .hv-trap-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .hv-trap-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px;
+        padding: 6px 9px;
+        border-radius: 8px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        font-size: 12.5px;
+        line-height: 1.5;
+      }
+      .hv-trap-de {
+        font-family: var(--font-de);
+        direction: ltr;
+        text-align: left;
+        color: var(--ink);
+        font-weight: 600;
+        unicode-bidi: plaintext;
+      }
+      .hv-qual {
+        background: #fef08a;
+        color: #0f172a;
+        padding: 0 4px;
+        border-radius: 4px;
+        font-weight: 700;
+      }
+      [data-theme='dark'] .hv-qual {
+        background: rgba(250, 204, 21, 0.28);
+        color: #fef9c3;
+      }
       @media (max-width: 640px) {
         .q-card-head {
           flex-direction: column;
@@ -29536,6 +29680,93 @@
         );
       }
 
+      let hvMnemOpen = {};
+      const HV_QUALIFIERS = /\b(nicht|kein|keine|keinen|keinem|keiner|nur|vorerst|sofort|teilweise|kaum|nie|niemals|nichts|weder|noch|erst|bereits|schon|immer|meistens|hauptsächlich|ausschließlich|weniger|mehr|höchstens|mindestens|ohne)\b/gi;
+      const HV_STOP = new Set([
+        'der','die','das','den','dem','des','ein','eine','einer','einem','einen','eines',
+        'und','oder','aber','doch','denn','sondern','ist','sind','war','waren','wird','werden',
+        'wurde','wurden','hat','haben','hatte','hatten','kann','können','muss','müssen','soll',
+        'sollen','will','wollen','von','vom','zum','zur','für','mit','auf','aus','bei','nach',
+        'über','unter','vor','durch','um','als','wie','dass','wenn','weil','obwohl','auch',
+        'sich','wir','sie','ihr','ihre','ihren','ihrem','sein','seine','seinen','seinem',
+        'diese','dieser','dieses','diesem','diesen','im','in','an','am','so','da','zu','bis',
+      ]);
+      function hvHighlightQuals(escapedStr) {
+        return escapedStr.replace(HV_QUALIFIERS, '<span class="hv-qual">$1</span>');
+      }
+      function hvShortAnchor(promptTxt, maxWords = 7) {
+        const clean = String(promptTxt || '').replace(/^\d+\)\s*/, '').replace(/\s+/g, ' ').trim();
+        if (!clean) return '';
+        const words = clean.replace(/[.,;:!?]+$/g, '').split(' ');
+        // Keep exact negation/qualifier tokens intact so meaning is never inverted
+        const hasQual = words.some((w) => HV_QUALIFIERS.test(w));
+        HV_QUALIFIERS.lastIndex = 0;
+        if (words.length <= maxWords || hasQual) {
+          return clean.length > 96 ? clean.slice(0, 93) + '…' : clean;
+        }
+        // Pick content words in original order while keeping concise sense
+        const kept = [];
+        for (const w of words) {
+          const low = w.toLowerCase().replace(/[^a-zäöüß0-9]/g, '');
+          if (low && (!HV_STOP.has(low) || /\d/.test(low))) kept.push(w);
+          if (kept.length >= 5) break;
+        }
+        return kept.length >= 2 ? kept.join(' ') : words.slice(0, maxWords).join(' ');
+      }
+      function hvMnemonicHtml(b) {
+        const x = b.x, s = st(b.id), ql = qList(x, s.v);
+        if (!x.part || x.part[0] !== 'H' || !ql.length) return '';
+        const mKey = b.id + '#' + s.v;
+        const isOpen = Boolean(hvMnemOpen[mKey]);
+        const rItems = [];
+        const fItems = [];
+        ql.forEach((q, i) => {
+          const a = String(ans(x, s.v, i) || '').toLowerCase();
+          const num = qNum(x, i);
+          const prompt = String(q.prompt || '').trim();
+          const ar = String(q.ar || '').trim();
+          const anchor = hvShortAnchor(prompt, 8);
+          const rec = { num, prompt, ar, anchor };
+          if (a === 'r' || a === 'richtig') rItems.push(rec);
+          else if (a === 'f' || a === 'falsch') fItems.push(rec);
+        });
+        if (!rItems.length && !fItems.length) return '';
+        const storyDe = rItems.length
+          ? rItems.map((it) => `<b>(${it.num})</b> ${hvHighlightQuals(esc(it.prompt))}`).join(' <span style="color:var(--acc);font-weight:800;">→</span> ')
+          : '<span class="mut">لا توجد عبارات صحيحة (Richtig) في هذا النموذج.</span>';
+        const storyAr = rItems.filter((it) => it.ar).map((it) => `<b>(${it.num})</b> ${esc(it.ar)}`).join(' — ');
+        return `<div class="hv-mnem-wrap">
+          <button type="button" class="hv-mnem-toggle ${isOpen ? 'on' : ''}" data-a="toggleHvMnem" data-k="${esc(mKey)}" aria-expanded="${isOpen}">
+            <span>🧠 طريقة للحفظ (القصة + الأفخاخ)</span>
+            <span class="badge ${isOpen ? 'acc' : ''}">${isOpen ? 'إخفاء ▲' : `R: ${rItems.length} · F: ${fItems.length} ▼`}</span>
+          </button>
+          ${isOpen ? `<div class="hv-mnem-panel">
+            <div class="hv-mnem-sec is-r">
+              <div class="hv-mnem-hdr">
+                <span>✅ القصة الأساسية — العبارات الصحيحة (Richtig)</span>
+                <span class="badge ok">${rItems.length}</span>
+              </div>
+              <div class="hv-mnem-story">${storyDe}</div>
+              ${storyAr ? `<div class="hv-mnem-ar"><b>الملخص:</b> ${storyAr}</div>` : ''}
+              ${rItems.length ? `<div class="hv-mnem-maps">${rItems.map((it) => `<span class="hv-map-chip"><b>السؤال ${it.num} ←</b> ${hvHighlightQuals(esc(it.anchor))}</span>`).join('')}</div>` : ''}
+            </div>
+            <div class="hv-mnem-sec is-f">
+              <div class="hv-mnem-hdr">
+                <span>⚠️ الأفخاخ — العبارات الخاطئة (Falsch)</span>
+                <span class="badge no">${fItems.length}</span>
+              </div>
+              ${fItems.length ? `<div class="hv-trap-list">
+                ${fItems.map((it) => `<div class="hv-trap-item">
+                  <span class="badge no">سؤال ${it.num}</span>
+                  <span class="hv-trap-de">${hvHighlightQuals(esc(it.anchor))}</span>
+                  ${it.ar ? `<span class="mut" style="font-size:12px;">(${esc(it.ar)})</span>` : ''}
+                </div>`).join('')}
+              </div>` : '<span class="mut" style="font-size:12.5px;">لا توجد عبارات خاطئة (Falsch) في هذا النموذج.</span>'}
+            </div>
+          </div>` : ''}
+        </div>`;
+      }
+
       function qCol(b) {
         const x = b.x,
           s = st(b.id),
@@ -29562,7 +29793,7 @@
                 })
                 .join('')}</div>`
             : '';
-        return sb2Bank + ql
+        return (x.part[0] === 'H' ? hvMnemonicHtml(b) : '') + sb2Bank + ql
           .map(
             (q, i) => {
               const isHV = x.part[0] === 'H',
@@ -32083,6 +32314,11 @@ ${rules}
         toggleHint: (d) => {
           if (!d.k) return;
           hintOpen[d.k] = !hintOpen[d.k];
+          draw();
+        },
+        toggleHvMnem: (d) => {
+          if (!d.k) return;
+          hvMnemOpen[d.k] = !hvMnemOpen[d.k];
           draw();
         },
         clearSlot: (d) => {
