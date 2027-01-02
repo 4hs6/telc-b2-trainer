@@ -4197,14 +4197,56 @@
         direction: ltr;
         text-align: left;
         font-size: 14.5px;
-        line-height: 1.65;
-        white-space: pre-wrap;
+        line-height: 1.7;
+        white-space: pre-line;
         background: var(--card-alt);
         border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 12px 14px;
+        border-radius: 12px;
+        padding: 15px 18px;
         color: var(--ink);
-        unicode-bidi: plaintext;
+        unicode-bidi: isolate;
+      }
+      @media (max-width: 640px) {
+        .sch-anz-body {
+          font-size: 14px;
+          padding: 12px 14px;
+        }
+      }
+      .sch-aufgabe-box {
+        margin-top: 10px;
+        padding: 12px 15px;
+        border-radius: 12px;
+        background: rgba(37, 99, 235, 0.06);
+        border: 1px solid rgba(37, 99, 235, 0.22);
+        border-inline-start: 4px solid #2563eb;
+      }
+      [data-theme='dark'] .sch-aufgabe-box {
+        background: rgba(59, 130, 246, 0.13);
+        border-color: rgba(96, 165, 250, 0.3);
+        border-inline-start-color: #60a5fa;
+      }
+      .sch-aufgabe-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #1d4ed8;
+        margin-bottom: 6px;
+        letter-spacing: 0.01em;
+      }
+      [data-theme='dark'] .sch-aufgabe-head {
+        color: #93c5fd;
+      }
+      .sch-aufgabe-body {
+        font-family: var(--font-de);
+        direction: ltr;
+        text-align: left;
+        font-size: 14px;
+        line-height: 1.65;
+        white-space: pre-line;
+        color: var(--ink);
+        unicode-bidi: isolate;
       }
       .sch-sit-ar {
         margin-top: 10px;
@@ -32459,6 +32501,81 @@ ${rules}
           '4. Eine verbesserte B2-Musterversion meines Textes.',
         ].join('\n');
       }
+      function schFormatAnzeige(raw) {
+        let s = String(raw || '').replace(/\u0000/g, '').replace(/\r\n?/g, '\n');
+        // Remove leaked trailing Arabic situation lines (already shown in curT.situation_ar)
+        s = s
+          .split('\n')
+          .filter((line) => !/[\u0600-\u06FF]/.test(line))
+          .join('\n')
+          .trim();
+
+        // Preserve intentional line breaks before bullet markers while unwrapping PDF hard breaks
+        s = s.replace(/\n[ \t]*([•*]|-[ \t])/g, '\n__BR__$1');
+        s = s.replace(/\n+/g, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+        s = s.replace(/[ \t]*__BR__/g, '\n');
+
+        // Normalize bullet markers onto clean individual rows
+        s = s.replace(/[ \t]*•[ \t]*/g, '\n• ');
+        s = s.replace(/[ \t]+·[ \t]+/g, '\n• ');
+        s = s.replace(/\n\*[ \t]*/g, '\n• ');
+        s = s.replace(/\n-[ \t]*/g, '\n- ');
+
+        // Split Anzeige from Aufgabe (exam instruction near the end)
+        const minIdx = Math.max(100, Math.floor(s.length * 0.25));
+        const splitPatterns = [
+          /(?:^|[\s\n])((?:1\s+)?Sie\s+(?:haben|hatten|waren|machen|wohnen|möchten|wollten|mussten|interessieren\s+sich)\b(?!\s+(?:Fragen|Probleme|die\s+Wahl|sich\s+ausgesperrt|es\s+satt|Lust|Interesse\s+an\s+unserem\s+Angebot)))/gi,
+          /(?:^|[\s\n])(Sie\s+sind\s+(?:Fan|vor\s+kurzem|auf\s+der\s+Suche\s+nach|damit\s+nicht|aber\s+nicht)\b)/gi,
+          /(?:^|[\s\n])(Nachdem\s+Sie\b)/gi,
+          /(?:^|[\s\n])(Schreiben\s+Sie\s+(?:eine|einen)\b)/gi,
+        ];
+        let splitIdx = -1;
+        for (const re of splitPatterns) {
+          re.lastIndex = 0;
+          let mm;
+          while ((mm = re.exec(s)) !== null) {
+            const pos = mm.index + (mm[0].length - mm[1].length);
+            if (pos >= minIdx) {
+              if (splitIdx === -1 || pos < splitIdx) splitIdx = pos;
+              break;
+            }
+            if (mm.index === re.lastIndex) re.lastIndex++;
+          }
+          if (splitIdx !== -1) break;
+        }
+
+        let ad = splitIdx !== -1 ? s.slice(0, splitIdx).trim() : s.trim();
+        let aufgabe = splitIdx !== -1 ? s.slice(splitIdx).trim() : '';
+
+        // Force clean line breaks before common German ad headings and detail labels
+        const adHeadings = /(?:^|[ \t]+)((?:Was\s+(?:dich|Sie)\s+erwartet|Was\s+wir\s+bieten|Wir\s+bieten\s+Ihnen|Das\s+(?:erwartet|bieten)\s+(?:Sie|wir)|Ihre\s+Vorteile|Leistungen|Unser\s+Angebot|Kursdetails|Mehr\s+Informationen(?:\s+(?:hier|erhalten\s+Sie\s+unter))?|Dauer|Ort|Zeit|Kosten|Preis|Preise|Kontakt|Telefon|Tel\.?|E-Mail|Email|Adresse|Anmeldung(?:\s+hier)?|Bestellung|Öffnungszeiten)\s*:)/gi;
+        ad = ad.replace(adHeadings, (m0, grp) => {
+          const isMajor = /^(?:Was\s+|Wir\s+bieten|Das\s+|Ihre\s+Vorteile|Leistungen|Unser\s+Angebot|Kursdetails|Mehr\s+Info)/i.test(grp);
+          return (isMajor ? '\n\n' : '\n') + grp.trim();
+        });
+        // Add clean break before footer URLs or closing calls-to-action after a bullet list
+        ad = ad.replace(/(\n[•-][^\n]+?)[ \t]+(?=(?:Gestalten\s+Sie|Besuchen\s+Sie|Buchen\s+Sie|Registriere\s+dich|Mehr\s+Info|www\.|https?:\/\/))/g, '$1\n\n');
+        // Keep consecutive bullet lines tightly grouped with single newlines
+        ad = ad.replace(/\n{2,}([•-][ \t])/g, '\n$1');
+        ad = ad
+          .split('\n')
+          .map((line) => line.replace(/[ \t]{2,}/g, ' ').trim())
+          .join('\n')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+
+        // Format Aufgabe gently for readability
+        if (aufgabe) {
+          aufgabe = aufgabe.replace(/[ \t]+(?=(?:Schreiben\s+Sie\s+(?:eine|einen|mindestens|150)|Behandeln\s+Sie\s+darin|Überlegen\s+Sie\s+sich|Bevor\s+Sie\s+d|Vergessen\s+Sie\s+nicht|Sie\s+haben\s+30\s+Minuten))/g, '\n');
+          aufgabe = aufgabe
+            .split('\n')
+            .map((line) => line.replace(/[ \t]{2,}/g, ' ').trim())
+            .join('\n')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+        }
+        return { ad, aufgabe };
+      }
       function schreibenView() {
         const q = schSearch.trim().toLowerCase();
         const list = SCHREIBEN_TASKS.filter((t) => !q || t.title.toLowerCase().includes(q) || String(t.num).includes(q));
@@ -32468,6 +32585,7 @@ ${rules}
         const d = schGetDraft(curT.id);
         const wc = schWordCount(d.text);
         const sc = schCheckStruct(d.text);
+        const fmt = schFormatAnzeige(curT.anzeige);
         const doneCount = SCHREIBEN_TASKS.filter((t) => schWordCount(schDrafts[t.id]?.text || '') >= 150).length;
         return `<div>
           <div class="sp-hero" style="margin-bottom:14px;">
@@ -32510,7 +32628,8 @@ ${rules}
                     <strong style="font-family:var(--font-de);direction:ltr;">${curT.num}. ${esc(curT.title)}</strong>
                     <span class="badge">ص${curT.page}</span>
                   </div>
-                  <div class="sch-anz-body">${esc(curT.anzeige)}</div>
+                  <div class="sch-anz-body">${esc(fmt.ad)}</div>
+                  ${fmt.aufgabe ? `<div class="sch-aufgabe-box"><div class="sch-aufgabe-head">📝 Aufgabe / المهمة</div><div class="sch-aufgabe-body">${esc(fmt.aufgabe)}</div></div>` : ''}
                   ${curT.situation_ar ? `<div class="sch-sit-ar"><b>الموقف بالعربية:</b> ${esc(curT.situation_ar)}</div>` : ''}
                 </div>
                 <div class="sch-card">
