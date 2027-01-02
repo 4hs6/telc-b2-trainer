@@ -4369,6 +4369,42 @@
         margin-top: 3px;
         line-height: 1.45;
       }
+      .sch-err-bulk {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--line-strong);
+      }
+      .sch-err-bulk-toggle {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 5px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--line-strong);
+        background: var(--card-alt);
+        color: var(--ink);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .sch-err-bulk-ta {
+        width: 100%;
+        min-height: 98px;
+        margin-top: 8px;
+        padding: 9px 11px;
+        border-radius: 9px;
+        border: 1px solid var(--line-strong);
+        background: var(--card-alt);
+        color: var(--ink);
+        font-family: var(--font-de);
+        font-size: 13px;
+        line-height: 1.5;
+        resize: vertical;
+        unicode-bidi: plaintext;
+      }
       .sch-card {
         background: var(--card);
         border: 1px solid var(--line);
@@ -32639,6 +32675,88 @@ ${rules}
       let schShowTr = false;
       let schModelOpen = false;
       let schModelEditing = false;
+      let schErrBulkOpen = false;
+      function schCleanErrText(txt) {
+        return String(txt || '')
+          .replace(/\*\*/g, '')
+          .replace(/`/g, '')
+          .replace(/^\s*[-*•]\s+/, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+      function schParseBulkErrors(raw) {
+        const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n');
+        const out = [];
+        const headerRe = /^(?:الغلطة|الخطأ|الأخطاء|المكتوب|wrong|fehler|original|error|mistake|التصحيح|الصح|right|korrektur|correction|ملاحظة|ملاحظات|القاعدة|قاعدة|note|notes|rule)$/i;
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          // 1) Markdown table row: | wrong | right | rule/note |
+          if (line.includes('|') && (line.startsWith('|') || (line.match(/\|/g) || []).length >= 2)) {
+            if (/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(line)) continue;
+            const cells = line
+              .replace(/^\|/, '')
+              .replace(/\|$/, '')
+              .split('|')
+              .map((c) => schCleanErrText(c));
+            if (cells.length < 2) continue;
+            const c0 = cells[0];
+            const c1 = cells[1];
+            const note = cells.slice(2).filter(Boolean).join(' — ');
+            if (!c0 && !c1) continue;
+            if (headerRe.test(c0) && (!c1 || headerRe.test(c1))) continue;
+            out.push({ wrong: c0, right: c1, note });
+            continue;
+          }
+          // 2) Arrow-separated line: wrong -> right | note   OR   wrong ← right
+          const arrowM = line.match(/^(.+?)\s*(?:->|→|=>|←)\s*(.+)$/);
+          if (arrowM) {
+            const wrong = schCleanErrText(arrowM[1]);
+            let rest = arrowM[2].trim();
+            let note = '';
+            const pipeIdx = rest.indexOf('|');
+            if (pipeIdx !== -1) {
+              note = schCleanErrText(rest.slice(pipeIdx + 1));
+              rest = rest.slice(0, pipeIdx);
+            }
+            const right = schCleanErrText(rest);
+            if (!wrong && !right) continue;
+            out.push({ wrong, right, note });
+          }
+        }
+        return out;
+      }
+      function schRenderErrListHtml(errList) {
+        if (!errList.length) {
+          return '<div class="mut" style="font-size:12.5px;margin-top:8px;">سجّل أخطاءك في هذا الموضوع لتتذكرها عند المراجعة.</div>';
+        }
+        return `<div class="sch-err-list">${errList.map((er) => `<div class="sch-err-item">
+          <div style="flex:1;min-width:0;">
+            <div class="sch-err-pair">
+              <span class="sch-err-wrong">${esc(er.wrong)}</span>
+              <span>←</span>
+              <span class="sch-err-right">${esc(er.right)}</span>
+            </div>
+            ${er.note ? `<div class="sch-err-note">${esc(er.note)}</div>` : ''}
+          </div>
+          <button type="button" class="sm ghost" data-a="schErrDel" data-id="${esc(er.id)}" title="حذف" aria-label="حذف">✕</button>
+        </div>`).join('')}</div>`;
+      }
+      function schRefreshErrUI() {
+        const wrap = document.querySelector('.sch-col-draft-wrap');
+        const keepTop = wrap ? wrap.scrollTop : 0;
+        const keepWinY = window.scrollY || document.documentElement?.scrollTop || 0;
+        const errList = schGetErrors(schCurId);
+        const listWrap = document.getElementById('sch-err-list-wrap');
+        if (listWrap) listWrap.innerHTML = schRenderErrListHtml(errList);
+        const cntEl = document.getElementById('sch-err-count');
+        if (cntEl) {
+          cntEl.textContent = String(errList.length);
+          cntEl.className = 'badge ' + (errList.length ? 'acc' : '');
+        }
+        if (wrap) wrap.scrollTop = keepTop;
+        if (window.scrollY !== keepWinY) window.scrollTo(0, keepWinY);
+      }
       function saveSchModels() {
         try {
           localStorage.setItem(SCHREIBEN_MODELS_KEY, JSON.stringify(schModels));
@@ -32647,10 +32765,19 @@ ${rules}
           if (typeof syncSchedulePush === 'function') syncSchedulePush();
         } catch (_) {}
       }
-      function saveSchErrors() {
+      function saveSchErrors(debounceMs = 0) {
         try {
           localStorage.setItem(SCHREIBEN_ERRORS_KEY, JSON.stringify(schErrors));
         } catch (_) {}
+        if (debounceMs > 0) {
+          schSyncPending = true;
+          if (schSyncTimer) clearTimeout(schSyncTimer);
+          schSyncTimer = setTimeout(() => {
+            schSyncTimer = 0;
+            flushSchSync();
+          }, debounceMs);
+          return;
+        }
         try {
           if (typeof syncSchedulePush === 'function') syncSchedulePush();
         } catch (_) {}
@@ -32975,7 +33102,7 @@ ${rules}
                 <div class="sch-card">
                   <div class="row between tight">
                     <strong>أخطائي في هذا الخطاب</strong>
-                    <span class="badge ${errList.length ? 'acc' : ''}">${errList.length}</span>
+                    <span id="sch-err-count" class="badge ${errList.length ? 'acc' : ''}">${errList.length}</span>
                   </div>
                   <div class="sch-err-form">
                     <input type="text" id="sch-err-wrong" class="sch-err-inp is-de" lang="de" dir="ltr" placeholder="الغلطة (اللي كتبته)" />
@@ -32985,19 +33112,20 @@ ${rules}
                       <button type="button" class="sm main" data-a="schErrAdd" style="flex:none;">إضافة</button>
                     </div>
                   </div>
-                  ${errList.length ? `<div class="sch-err-list">
-                    ${errList.map((er) => `<div class="sch-err-item">
-                      <div style="flex:1;min-width:0;">
-                        <div class="sch-err-pair">
-                          <span class="sch-err-wrong">${esc(er.wrong)}</span>
-                          <span>←</span>
-                          <span class="sch-err-right">${esc(er.right)}</span>
-                        </div>
-                        ${er.note ? `<div class="sch-err-note">${esc(er.note)}</div>` : ''}
+                  <div class="sch-err-bulk">
+                    <button type="button" class="sch-err-bulk-toggle" data-a="schToggleErrBulk" aria-expanded="${schErrBulkOpen ? 'true' : 'false'}">
+                      <span>لصق دفعة أخطاء من AI</span>
+                      <span id="sch-err-bulk-arrow">${schErrBulkOpen ? '▲' : '▼'}</span>
+                    </button>
+                    <div id="sch-err-bulk-body" ${schErrBulkOpen ? '' : 'hidden'}>
+                      <textarea id="sch-err-bulk-inp" class="sch-err-bulk-ta" placeholder="| الغلطة | الصح | ملاحظة |&#10;| :--- | :--- | :--- |&#10;| ich bin gegangen | ich habe ... | ... |&#10;أو: wrong -> right | note"></textarea>
+                      <div class="row between tight" style="margin-top:7px;">
+                        <small class="mut">يدعم جداول Markdown أو سطور الأسهم (→ / -> / ←)</small>
+                        <button type="button" class="sm main" data-a="schErrImport">استيراد الكل</button>
                       </div>
-                      <button type="button" class="sm ghost" data-a="schErrDel" data-id="${esc(er.id)}" title="حذف" aria-label="حذف">✕</button>
-                    </div>`).join('')}
-                  </div>` : `<div class="mut" style="font-size:12.5px;margin-top:8px;">سجّل أخطاءك في هذا الموضوع لتتذكرها عند المراجعة.</div>`}
+                    </div>
+                  </div>
+                  <div id="sch-err-list-wrap">${schRenderErrListHtml(errList)}</div>
                 </div>
               </div>
             </section>
@@ -33821,9 +33949,9 @@ ${rules}
           const wEl = document.getElementById('sch-err-wrong');
           const rEl = document.getElementById('sch-err-right');
           const nEl = document.getElementById('sch-err-note');
-          const wrong = (wEl?.value || '').trim();
-          const right = (rEl?.value || '').trim();
-          const note = (nEl?.value || '').trim();
+          const wrong = schCleanErrText(wEl?.value || '');
+          const right = schCleanErrText(rEl?.value || '');
+          const note = schCleanErrText(nEl?.value || '');
           if (!wrong && !right) {
             toast('اكتب الغلطة أو التصحيح أولاً.', 'warn');
             return;
@@ -33836,15 +33964,60 @@ ${rules}
             note,
             createdAt: Date.now(),
           });
-          saveSchErrors();
-          draw();
+          saveSchErrors(5000);
+          if (wEl) wEl.value = '';
+          if (rEl) rEl.value = '';
+          if (nEl) nEl.value = '';
+          schRefreshErrUI();
+          try {
+            wEl?.focus({ preventScroll: true });
+          } catch (_) {
+            wEl?.focus();
+          }
+        },
+        schToggleErrBulk: () => {
+          schErrBulkOpen = !schErrBulkOpen;
+          const body = document.getElementById('sch-err-bulk-body');
+          const arrow = document.getElementById('sch-err-bulk-arrow');
+          const btn = document.querySelector('[data-a="schToggleErrBulk"]');
+          if (body) body.hidden = !schErrBulkOpen;
+          if (arrow) arrow.textContent = schErrBulkOpen ? '▲' : '▼';
+          if (btn) btn.setAttribute('aria-expanded', schErrBulkOpen ? 'true' : 'false');
+          if (schErrBulkOpen) {
+            try {
+              document.getElementById('sch-err-bulk-inp')?.focus({ preventScroll: true });
+            } catch (_) {}
+          }
+        },
+        schErrImport: () => {
+          const ta = document.getElementById('sch-err-bulk-inp');
+          const parsed = schParseBulkErrors(ta?.value || '');
+          if (!parsed.length) {
+            toast('لم يتم العثور على أخطاء بصيغة جدول Markdown أو سطور أسهم.', 'warn');
+            return;
+          }
+          const arr = schGetErrors(schCurId);
+          const now = Date.now();
+          for (let i = parsed.length - 1; i >= 0; i--) {
+            arr.unshift({
+              id: 'se_' + now + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+              wrong: parsed[i].wrong,
+              right: parsed[i].right,
+              note: parsed[i].note,
+              createdAt: now,
+            });
+          }
+          saveSchErrors(5000);
+          if (ta) ta.value = '';
+          schRefreshErrUI();
+          toast('تم استيراد ' + parsed.length + ' خطأ ✅', 'ok');
         },
         schErrDel: (d) => {
           if (!d.id) return;
           const arr = schGetErrors(schCurId);
           schErrors[schCurId] = arr.filter((x) => x.id !== d.id);
-          saveSchErrors();
-          draw();
+          saveSchErrors(5000);
+          schRefreshErrUI();
         },
         schToggle: () => {
           if (schRunning) {
