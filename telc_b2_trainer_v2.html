@@ -29665,75 +29665,210 @@
       }
 
       let hvMnemOpen = {};
-      const HV_NEG = new Set(['nicht', 'kein', 'keine', 'keinen', 'keinem', 'keiner', 'nur', 'ohne', 'nie', 'kaum']);
+      const HV_NEG = new Set(['nicht', 'kein', 'keine', 'keinen', 'keinem', 'keiner', 'nur', 'ohne', 'nie', 'kaum', 'vorerst']);
+      const HV_PREPS = new Set(['mit', 'auf', 'für', 'gegen', 'als', 'über', 'aus', 'bei', 'nach', 'von', 'zu', 'ohne', 'durch', 'wegen', 'trotz', 'um', 'an', 'in', 'seit', 'vor', 'zwischen']);
+      const HV_DET = new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einer', 'einem', 'einen', 'eines', 'ihr', 'ihre', 'ihren', 'ihrem', 'sein', 'seine', 'seinen', 'seinem', 'unser', 'unsere', 'kein', 'keine', 'keinen', 'keinem', 'dieser', 'diese', 'dieses', 'diesen', 'diesem']);
+      const HV_GENERIC = new Set(['kunden', 'kunde', 'produkte', 'produkt', 'städte', 'stadt', 'länder', 'land', 'menschen', 'leute', 'personen', 'person', 'arbeit', 'zeit', 'zeiten', 'jahr', 'jahre', 'jahren', 'tag', 'tage', 'tagen', 'bereich', 'thema', 'teil', 'sache', 'dinge', 'preis', 'preise', 'kosten', 'geld', 'problem', 'probleme', 'rolle', 'grund', 'weise', 'form', 'welt', 'leben', 'deutschland', 'deutsche', 'deutschen']);
       const HV_SKIP = new Set([
         'der','die','das','den','dem','des','ein','eine','einer','einem','einen','eines',
         'und','oder','aber','doch','denn','sondern','ist','sind','war','waren','wird','werden',
-        'wurde','wurden','hat','haben','hatte','hatten','kann','können','konnte','muss','müssen',
-        'soll','sollen','will','wollen','darf','dürfen','mag','mögen','von','vom','zum','zur',
-        'für','mit','auf','aus','bei','nach','über','unter','vor','durch','um','als','wie',
-        'dass','wenn','weil','obwohl','auch','noch','schon','sehr','mehr','man','sich','wir',
-        'sie','ihr','ihre','ihren','ihrem','sein','seine','seinen','seinem','ich','du','es',
-        'er','uns','euch','diese','dieser','dieses','diesem','diesen','im','in','an','am','so',
-        'da','zu','bis','was','wer','wo','wann','warum','hier','dort','dann','immer','oft',
-        'alle','alles','viel','viele','gibt','geben','geht','gehen','macht','machen','kommt',
-        'kommen','sagt','sagen','findet','finden','hält','halten','sieht','sehen','steht','stehen',
-        'arbeitet','arbeiten','meint','meinen','gilt','gelten','bleibt','bleiben','jahr','jahre',
-        'jahren','tag','tage','tagen','zeit','zeiten','mal','uhr','euro','prozent','etwa','rund',
-        'herr','frau','leute','menschen','person','personen','deutschland','deutsche','deutschen',
+        'wurde','wurden','hat','haben','hatte','hatten','kann','können','konnte','konnten',
+        'muss','müssen','soll','sollen','will','wollen','möchte','möchten','darf','dürfen',
+        'mag','mögen','von','vom','zum','zur','für','mit','auf','aus','bei','nach','über',
+        'unter','vor','durch','um','als','wie','dass','wenn','weil','obwohl','auch','noch',
+        'schon','sehr','mehr','weniger','man','sich','wir','sie','ihr','ihre','ihren','ihrem',
+        'sein','seine','seinen','seinem','ich','du','es','er','uns','euch','diese','dieser',
+        'dieses','diesem','diesen','im','in','an','am','so','da','zu','bis','was','wer','wo',
+        'wann','warum','hier','dort','dann','immer','oft','alle','alles','viel','viele',
+        'gibt','geben','geht','gehen','macht','machen','kommt','kommen','sagt','sagen',
+        'findet','finden','hält','halten','sieht','sehen','steht','stehen','arbeitet','arbeiten',
+        'meint','meinen','gilt','gelten','bleibt','bleiben','mal','uhr','euro','prozent',
+        'etwa','rund','herr','frau','andere','anderen','anderer','neuer','neue','neuen',
+        'große','großen','kleine','kleinen','erste','ersten','letzte','letzten','eigene',
+        'eigenen','vorerst','sofort','teilweise','bereits','weiter','zusammen','dabei','dafür',
+        'davon','dazu','darüber','darauf','damit','selbstständig','gemacht','gewinnen','achten',
       ]);
-      function hvExtractKeyword(promptTxt, usedSet, isFirst) {
-        const clean = String(promptTxt || '').replace(/^\d+\)\s*/, '').replace(/[.,;:!?()"„"‚'«»]/g, ' ');
-        const rawTokens = clean.split(/\s+/).filter(Boolean);
-        // Prefer capitalized German nouns (not first word unless proper noun)
-        const candidates = [];
-        for (let i = 0; i < rawTokens.length; i++) {
-          const w = rawTokens[i];
-          const low = w.toLowerCase();
-          if (low.length < 4 || HV_SKIP.has(low) || HV_NEG.has(low)) continue;
-          const isCap = /^[A-ZÄÖÜ]/.test(w);
-          const prev = i > 0 ? rawTokens[i - 1].toLowerCase() : '';
-          const negPrefix = HV_NEG.has(prev) ? rawTokens[i - 1] + ' ' : '';
-          const score = (isCap && i > 0 ? 5 : isCap ? 3 : 1) + Math.min(3, Math.floor(low.length / 5)) + (isFirst && i === 0 && isCap ? 3 : 0);
-          candidates.push({ word: w, low, label: negPrefix + w, score, idx: i });
+      function hvStemName(w) {
+        return String(w || '')
+          .toLowerCase()
+          .replace(/['’]s$/, '')
+          .replace(/[^a-zäöüß]/g, '')
+          .replace(/(?<=.{4})s$/, '');
+      }
+      function hvTokenize(txt) {
+        return String(txt || '')
+          .replace(/^\d+\)\s*/, '')
+          .replace(/[.,;:!?()"„"‚'«»]/g, ' ')
+          .split(/\s+/)
+          .filter(Boolean);
+      }
+      function hvBuildExcludedNames(x, ql) {
+        const excluded = new Set();
+        // 1. Add all title tokens (and possessive stems)
+        const titleToks = hvTokenize(x.name || '');
+        for (const t of titleToks) {
+          const low = t.toLowerCase();
+          if (low.length >= 3 && !HV_SKIP.has(low)) {
+            excluded.add(low);
+            excluded.add(hvStemName(t));
+          }
         }
-        // Prefer a distinct keyword not yet used
-        candidates.sort((a, b) => b.score - a.score || b.word.length - a.word.length || a.idx - b.idx);
-        const pick = candidates.find((c) => !usedSet.has(c.low)) || candidates[0];
+        // 2. Add any capitalized word adjacent to a title word in any question (e.g., "Dorothea Eichhorn")
+        const qCountByStem = new Map();
+        for (const q of ql) {
+          const toks = hvTokenize(q.prompt || '');
+          const seenInQ = new Set();
+          for (let i = 0; i < toks.length; i++) {
+            const w = toks[i];
+            const low = w.toLowerCase().replace(/['’]s$/, '');
+            const stem = hvStemName(w);
+            if (!/^[A-ZÄÖÜ]/.test(w) || stem.length < 3 || HV_SKIP.has(low)) continue;
+            if (!seenInQ.has(stem)) {
+              seenInQ.add(stem);
+              qCountByStem.set(stem, (qCountByStem.get(stem) || 0) + 1);
+            }
+            if (excluded.has(low) || excluded.has(stem)) {
+              const next = toks[i + 1];
+              if (next && /^[A-ZÄÖÜ]/.test(next)) {
+                const nStem = hvStemName(next);
+                if (nStem.length >= 3 && !HV_SKIP.has(next.toLowerCase()) && !HV_GENERIC.has(next.toLowerCase())) {
+                  // Only treat next word as a surname if it repeats across questions or is possessive
+                  const hasPoss = /s['’]?$/.test(next);
+                  if (hasPoss || (qCountByStem.get(nStem) || 0) >= 1) {
+                    // Mark candidate surname; second pass confirms frequency
+                    if (hasPoss) excluded.add(nStem);
+                  }
+                }
+              }
+            }
+          }
+        }
+        // 3. Exclude any capitalized proper-name stem appearing in >= 3 questions AND >= 40% of questions
+        //    (when there are at least 4 questions) unless it's a clearly generic concept noun
+        const minHits = Math.max(3, Math.ceil(ql.length * 0.4));
+        if (ql.length >= 4) {
+          for (const [stem, cnt] of qCountByStem.entries()) {
+            if (cnt >= minHits && !HV_GENERIC.has(stem)) excluded.add(stem);
+          }
+        }
+        return excluded;
+      }
+      function hvExtractKeyword(promptTxt, excludedSet, usedSet) {
+        const toks = hvTokenize(promptTxt);
+        const candidates = [];
+        for (let i = 0; i < toks.length; i++) {
+          const w = toks[i];
+          const low = w.toLowerCase().replace(/['’]s$/, '');
+          const stem = hvStemName(w);
+          if (low.length < 4 || HV_SKIP.has(low) || HV_NEG.has(low)) continue;
+          if (excludedSet.has(low) || excludedSet.has(stem)) continue;
+          const isCap = /^[A-ZÄÖÜ]/.test(w);
+          const prev1 = i > 0 ? toks[i - 1].toLowerCase() : '';
+          const prev2 = i > 1 ? toks[i - 2].toLowerCase() : '';
+          const prev3 = i > 2 ? toks[i - 3].toLowerCase() : '';
+          // Prefer nouns after prepositions or determiners, and prefer predicate/mid-late nouns
+          const afterPrep = HV_PREPS.has(prev1) || (HV_DET.has(prev1) && HV_PREPS.has(prev2));
+          const afterPoss = ['ihr', 'ihre', 'ihren', 'ihrem', 'sein', 'seine', 'seinen', 'seinem'].includes(prev1);
+          const afterDet = HV_DET.has(prev1);
+          const relPos = i / Math.max(1, toks.length - 1);
+          // Only attach a negation label when it immediately modifies this noun phrase
+          let negLbl = '';
+          if (['nicht', 'kein', 'keine', 'keinen', 'keinem', 'keiner', 'nur', 'ohne'].includes(prev1)) negLbl = toks[i - 1] + ' ';
+          else if (prev2 === 'nicht' && (HV_PREPS.has(prev1) || HV_DET.has(prev1))) negLbl = 'nicht ';
+          else if (prev3 === 'nicht' && HV_DET.has(prev1) && HV_PREPS.has(prev2)) negLbl = 'nicht ';
+          let score = 0;
+          if (isCap) score += 8;
+          if (afterPrep) score += 5;
+          if (afterPoss) score += 4;
+          else if (afterDet) score += 2;
+          if (HV_GENERIC.has(low) || HV_GENERIC.has(stem)) score -= 6;
+          if (relPos >= 0.25 && relPos <= 0.85) score += 2;
+          if (i === 0 && isCap) score -= 2;
+          score += Math.min(2, Math.floor(low.length / 6));
+          candidates.push({ word: w, low, stem, label: negLbl + w, score, idx: i });
+        }
+        candidates.sort((a, b) => b.score - a.score || a.idx - b.idx);
+        const pick =
+          candidates.find((c) => !usedSet.has(c.low) && !usedSet.has(c.stem)) ||
+          candidates[0];
         if (!pick) {
-          const fb = rawTokens.find((w) => w.length >= 3) || 'Punkt';
+          const fb = toks.find((w) => w.length >= 4 && !HV_SKIP.has(w.toLowerCase()) && !excludedSet.has(hvStemName(w))) || toks[0] || 'Punkt';
           usedSet.add(fb.toLowerCase());
-          return fb;
+          return { word: fb, label: fb };
         }
         usedSet.add(pick.low);
-        return pick.label;
+        usedSet.add(pick.stem);
+        return { word: pick.word, label: pick.label };
+      }
+      function hvCompactClause(promptTxt, kwWord, excludedSet) {
+        let s = String(promptTxt || '').replace(/^\d+\)\s*/, '').replace(/\s+/g, ' ').replace(/[.!?]+$/, '').trim();
+        // Strip leading repeated subject name if present (e.g., "Dorothea Eichhorn ...")
+        const toks = s.split(' ');
+        let start = 0;
+        while (start < toks.length && start < 3) {
+          const clean = toks[start].toLowerCase().replace(/[^a-zäöüß]/g, '');
+          const stem = hvStemName(toks[start]);
+          if (excludedSet.has(clean) || excludedSet.has(stem)) start++;
+          else break;
+        }
+        if (start > 0 && toks.length - start >= 3) s = toks.slice(start).join(' ');
+        // Shorten long sentences around keyword while preserving negation/qualifiers
+        if (s.length > 56) {
+          const words = s.split(' ');
+          const kIdx = words.findIndex((w) => w.toLowerCase().includes(kwWord.toLowerCase()));
+          if (kIdx >= 0) {
+            const lo = Math.max(0, kIdx - 3);
+            const hi = Math.min(words.length, kIdx + 3);
+            const slice = words.slice(lo, hi);
+            s = (lo > 0 ? '…' : '') + slice.join(' ') + (hi < words.length ? '…' : '');
+          } else {
+            s = s.slice(0, 53) + '…';
+          }
+        }
+        const safeEsc = esc(s);
+        const kwEsc = esc(kwWord);
+        const kwRe = new RegExp(kwEsc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        return safeEsc.replace(kwRe, (m) => `<mark>${m}</mark>`);
+      }
+      function hvBuildGistAr(x, rItems) {
+        const topic = String(x.name || '').trim();
+        // Take a concise Arabic phrase from the first richtig statement when available
+        const firstAr = String(rItems[0]?.ar || '').replace(/\s+/g, ' ').trim();
+        if (firstAr) {
+          const short = firstAr.split(/[،,؛.;]/)[0].trim();
+          const trimmed = short.length > 68 ? short.slice(0, 65) + '…' : short;
+          return topic ? `${topic}: ${trimmed}.` : `${trimmed}.`;
+        }
+        return topic
+          ? `ملخص النقاط الأساسية الصحيحة في «${topic}».`
+          : 'ملخص النقاط الأساسية الصحيحة لهذا النموذج.';
       }
       function hvMnemonicHtml(b) {
         const x = b.x, s = st(b.id), ql = qList(x, s.v);
         // Zero spoilers before solving: ONLY render after checking answers!
         if (!s.done || !x.part || x.part[0] !== 'H' || !ql.length) return '';
+        const excluded = hvBuildExcludedNames(x, ql);
         const used = new Set();
         const rItems = [];
         ql.forEach((q, i) => {
           const a = String(ans(x, s.v, i) || '').toLowerCase();
           if (a !== 'r' && a !== 'richtig') return;
           const num = qNum(x, i);
-          const kw = hvExtractKeyword(q.prompt || '', used, rItems.length === 0);
-          rItems.push({ num, kw });
+          const pick = hvExtractKeyword(q.prompt || '', excluded, used);
+          rItems.push({ num, word: pick.word, kw: pick.label, prompt: q.prompt || '', ar: q.ar || '' });
         });
         if (!rItems.length) return '';
         const eqHtml = rItems
           .map((it) => `<span class="hv-eq-pill">${esc(it.kw)}</span>`)
           .join('<span class="hv-eq-op">+</span>') + '<span class="hv-eq-op">=</span>';
-        const chainDe = rItems.map((it) => `<mark>${esc(it.kw)}</mark>`).join(' → ');
-        const topicName = String(x.name || '').trim();
-        const gistAr = topicName
-          ? `فكرة «${topicName}»: تذكّر ${rItems.length} كلمات مفتاحية للإجابات الصحيحة.`
-          : `تذكّر ${rItems.length} كلمات مفتاحية للإجابات الصحيحة بالترتيب.`;
+        const memClauses = rItems
+          .map((it) => hvCompactClause(it.prompt, it.word, excluded))
+          .join(' <span style="color:var(--mut);font-weight:700;">•</span> ');
+        const gistAr = hvBuildGistAr(x, rItems);
         return `<section class="hv-mnem-card" aria-label="Mnemonic طريقة للحفظ">
           <h3 class="hv-mnem-title">Mnemonic (طريقة للحفظ)</h3>
           <div class="hv-eq-row">${eqHtml}</div>
-          <div class="hv-mem-box">${chainDe}</div>
+          <div class="hv-mem-box">${memClauses}</div>
           <p class="hv-mem-gist">${esc(gistAr)}</p>
           <div class="hv-map-grid">
             ${rItems
