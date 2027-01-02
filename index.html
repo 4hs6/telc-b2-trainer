@@ -4094,149 +4094,133 @@
         background: #ef4444;
         box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
       }
-      /* HV Logical Mnemonic Card (Richtig Core Story + Falsch Traps) */
-      .hv-mnem-wrap {
+      /* HV Clean Visual Mnemonic Card (shown ONLY after checking answers) */
+      .hv-mnem-card {
+        margin-bottom: 14px;
+        padding: 18px 18px 16px;
+        border-radius: 16px;
+        border: 1px solid #bbf7d0;
+        border-top: 4px solid #16a34a;
+        background: #f0fdf4;
+        box-shadow: 0 2px 10px rgba(22, 163, 74, 0.08);
+        direction: rtl;
+        text-align: center;
+      }
+      [data-theme='dark'] .hv-mnem-card {
+        background: rgba(22, 163, 74, 0.11);
+        border-color: rgba(74, 222, 128, 0.3);
+        border-top-color: #22c55e;
+      }
+      .hv-mnem-title {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 800;
+        color: #15803d;
+        letter-spacing: 0.01em;
+      }
+      [data-theme='dark'] .hv-mnem-title {
+        color: #4ade80;
+      }
+      .hv-eq-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px 7px;
+        direction: ltr;
         margin-bottom: 12px;
       }
-      .hv-mnem-toggle {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 9px 14px;
-        border-radius: 12px;
-        border: 1px solid var(--line-strong);
-        background: var(--card-alt);
-        color: var(--ink);
-        font-weight: 700;
-        font-size: 13.5px;
-        cursor: pointer;
-        transition: border-color 0.15s ease, background 0.15s ease;
-      }
-      .hv-mnem-toggle:hover {
-        border-color: var(--acc);
-        background: var(--acc-soft);
-      }
-      .hv-mnem-toggle.on {
-        border-color: var(--acc);
-        background: var(--acc-soft);
-        color: var(--acc);
-        border-bottom-left-radius: 0;
-        border-bottom-right-radius: 0;
-      }
-      .hv-mnem-panel {
-        border: 1px solid var(--acc);
-        border-top: none;
-        border-radius: 0 0 12px 12px;
-        padding: 13px 14px;
-        background: var(--card);
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-      .hv-mnem-sec {
-        border-radius: 10px;
-        padding: 10px 12px;
-        border: 1px solid var(--line);
-      }
-      .hv-mnem-sec.is-r {
-        background: var(--ok-soft);
-        border-color: color-mix(in srgb, var(--ok) 35%, transparent);
-      }
-      .hv-mnem-sec.is-f {
-        background: var(--no-soft);
-        border-color: color-mix(in srgb, var(--no) 35%, transparent);
-      }
-      .hv-mnem-hdr {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        font-size: 13px;
-        font-weight: 700;
-        margin-bottom: 7px;
-      }
-      .hv-mnem-sec.is-r .hv-mnem-hdr { color: var(--ok); }
-      .hv-mnem-sec.is-f .hv-mnem-hdr { color: var(--no); }
-      .hv-mnem-story {
-        font-family: var(--font-de);
-        direction: ltr;
-        text-align: left;
-        font-size: 13.5px;
-        line-height: 1.65;
-        color: var(--ink);
-        padding: 8px 10px;
-        border-radius: 8px;
-        background: var(--card);
-        border: 1px solid var(--line);
-        unicode-bidi: plaintext;
-      }
-      .hv-mnem-ar {
-        margin-top: 7px;
-        font-size: 13px;
-        line-height: 1.65;
-        color: var(--ink);
-        direction: rtl;
-        text-align: right;
-        unicode-bidi: plaintext;
-      }
-      .hv-mnem-maps {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 8px;
-      }
-      .hv-map-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 3px 9px;
+      .hv-eq-pill {
+        display: inline-block;
+        padding: 4px 11px;
         border-radius: 99px;
-        font-size: 12px;
-        background: var(--card);
-        border: 1px solid var(--line-strong);
-        color: var(--ink);
-        unicode-bidi: plaintext;
-      }
-      .hv-map-chip b {
-        color: var(--acc);
-      }
-      .hv-trap-list {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .hv-trap-item {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 6px;
-        padding: 6px 9px;
-        border-radius: 8px;
-        background: var(--card);
-        border: 1px solid var(--line);
-        font-size: 12.5px;
-        line-height: 1.5;
-      }
-      .hv-trap-de {
+        background: #fef08a;
+        border: 1px solid #facc15;
+        color: #0f172a;
         font-family: var(--font-de);
-        direction: ltr;
-        text-align: left;
-        color: var(--ink);
-        font-weight: 600;
-        unicode-bidi: plaintext;
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.3;
       }
-      .hv-qual {
+      .hv-eq-op {
+        font-family: var(--font-de);
+        font-size: 15px;
+        font-weight: 800;
+        color: #15803d;
+        user-select: none;
+      }
+      [data-theme='dark'] .hv-eq-op {
+        color: #4ade80;
+      }
+      .hv-mem-box {
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: var(--card);
+        border: 1px solid #dcfce7;
+        font-family: var(--font-de);
+        font-size: 14px;
+        line-height: 1.65;
+        color: var(--ink);
+        direction: ltr;
+        text-align: center;
+        margin-bottom: 8px;
+      }
+      [data-theme='dark'] .hv-mem-box {
+        border-color: rgba(74, 222, 128, 0.22);
+      }
+      .hv-mem-box mark {
         background: #fef08a;
         color: #0f172a;
-        padding: 0 4px;
-        border-radius: 4px;
+        padding: 1px 6px;
+        border-radius: 5px;
         font-weight: 700;
       }
-      [data-theme='dark'] .hv-qual {
-        background: rgba(250, 204, 21, 0.28);
-        color: #fef9c3;
+      .hv-mem-gist {
+        margin: 0 0 13px;
+        font-size: 13px;
+        color: var(--mut);
+        line-height: 1.5;
+      }
+      .hv-map-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      @media (max-width: 640px) {
+        .hv-map-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .hv-map-card {
+        background: var(--card);
+        border: 1px solid #dcfce7;
+        border-radius: 11px;
+        padding: 9px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      [data-theme='dark'] .hv-map-card {
+        border-color: rgba(74, 222, 128, 0.22);
+      }
+      .hv-map-word {
+        font-family: var(--font-de);
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--ink);
+        direction: ltr;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .hv-map-q {
+        font-size: 11.5px;
+        color: var(--mut);
+        font-weight: 600;
       }
       @media (max-width: 640px) {
         .q-card-head {
@@ -29681,90 +29665,87 @@
       }
 
       let hvMnemOpen = {};
-      const HV_QUALIFIERS = /\b(nicht|kein|keine|keinen|keinem|keiner|nur|vorerst|sofort|teilweise|kaum|nie|niemals|nichts|weder|noch|erst|bereits|schon|immer|meistens|hauptsächlich|ausschließlich|weniger|mehr|höchstens|mindestens|ohne)\b/gi;
-      const HV_STOP = new Set([
+      const HV_NEG = new Set(['nicht', 'kein', 'keine', 'keinen', 'keinem', 'keiner', 'nur', 'ohne', 'nie', 'kaum']);
+      const HV_SKIP = new Set([
         'der','die','das','den','dem','des','ein','eine','einer','einem','einen','eines',
         'und','oder','aber','doch','denn','sondern','ist','sind','war','waren','wird','werden',
-        'wurde','wurden','hat','haben','hatte','hatten','kann','können','muss','müssen','soll',
-        'sollen','will','wollen','von','vom','zum','zur','für','mit','auf','aus','bei','nach',
-        'über','unter','vor','durch','um','als','wie','dass','wenn','weil','obwohl','auch',
-        'sich','wir','sie','ihr','ihre','ihren','ihrem','sein','seine','seinen','seinem',
-        'diese','dieser','dieses','diesem','diesen','im','in','an','am','so','da','zu','bis',
+        'wurde','wurden','hat','haben','hatte','hatten','kann','können','konnte','muss','müssen',
+        'soll','sollen','will','wollen','darf','dürfen','mag','mögen','von','vom','zum','zur',
+        'für','mit','auf','aus','bei','nach','über','unter','vor','durch','um','als','wie',
+        'dass','wenn','weil','obwohl','auch','noch','schon','sehr','mehr','man','sich','wir',
+        'sie','ihr','ihre','ihren','ihrem','sein','seine','seinen','seinem','ich','du','es',
+        'er','uns','euch','diese','dieser','dieses','diesem','diesen','im','in','an','am','so',
+        'da','zu','bis','was','wer','wo','wann','warum','hier','dort','dann','immer','oft',
+        'alle','alles','viel','viele','gibt','geben','geht','gehen','macht','machen','kommt',
+        'kommen','sagt','sagen','findet','finden','hält','halten','sieht','sehen','steht','stehen',
+        'arbeitet','arbeiten','meint','meinen','gilt','gelten','bleibt','bleiben','jahr','jahre',
+        'jahren','tag','tage','tagen','zeit','zeiten','mal','uhr','euro','prozent','etwa','rund',
+        'herr','frau','leute','menschen','person','personen','deutschland','deutsche','deutschen',
       ]);
-      function hvHighlightQuals(escapedStr) {
-        return escapedStr.replace(HV_QUALIFIERS, '<span class="hv-qual">$1</span>');
-      }
-      function hvShortAnchor(promptTxt, maxWords = 7) {
-        const clean = String(promptTxt || '').replace(/^\d+\)\s*/, '').replace(/\s+/g, ' ').trim();
-        if (!clean) return '';
-        const words = clean.replace(/[.,;:!?]+$/g, '').split(' ');
-        // Keep exact negation/qualifier tokens intact so meaning is never inverted
-        const hasQual = words.some((w) => HV_QUALIFIERS.test(w));
-        HV_QUALIFIERS.lastIndex = 0;
-        if (words.length <= maxWords || hasQual) {
-          return clean.length > 96 ? clean.slice(0, 93) + '…' : clean;
+      function hvExtractKeyword(promptTxt, usedSet, isFirst) {
+        const clean = String(promptTxt || '').replace(/^\d+\)\s*/, '').replace(/[.,;:!?()"„"‚'«»]/g, ' ');
+        const rawTokens = clean.split(/\s+/).filter(Boolean);
+        // Prefer capitalized German nouns (not first word unless proper noun)
+        const candidates = [];
+        for (let i = 0; i < rawTokens.length; i++) {
+          const w = rawTokens[i];
+          const low = w.toLowerCase();
+          if (low.length < 4 || HV_SKIP.has(low) || HV_NEG.has(low)) continue;
+          const isCap = /^[A-ZÄÖÜ]/.test(w);
+          const prev = i > 0 ? rawTokens[i - 1].toLowerCase() : '';
+          const negPrefix = HV_NEG.has(prev) ? rawTokens[i - 1] + ' ' : '';
+          const score = (isCap && i > 0 ? 5 : isCap ? 3 : 1) + Math.min(3, Math.floor(low.length / 5)) + (isFirst && i === 0 && isCap ? 3 : 0);
+          candidates.push({ word: w, low, label: negPrefix + w, score, idx: i });
         }
-        // Pick content words in original order while keeping concise sense
-        const kept = [];
-        for (const w of words) {
-          const low = w.toLowerCase().replace(/[^a-zäöüß0-9]/g, '');
-          if (low && (!HV_STOP.has(low) || /\d/.test(low))) kept.push(w);
-          if (kept.length >= 5) break;
+        // Prefer a distinct keyword not yet used
+        candidates.sort((a, b) => b.score - a.score || b.word.length - a.word.length || a.idx - b.idx);
+        const pick = candidates.find((c) => !usedSet.has(c.low)) || candidates[0];
+        if (!pick) {
+          const fb = rawTokens.find((w) => w.length >= 3) || 'Punkt';
+          usedSet.add(fb.toLowerCase());
+          return fb;
         }
-        return kept.length >= 2 ? kept.join(' ') : words.slice(0, maxWords).join(' ');
+        usedSet.add(pick.low);
+        return pick.label;
       }
       function hvMnemonicHtml(b) {
         const x = b.x, s = st(b.id), ql = qList(x, s.v);
-        if (!x.part || x.part[0] !== 'H' || !ql.length) return '';
-        const mKey = b.id + '#' + s.v;
-        const isOpen = Boolean(hvMnemOpen[mKey]);
+        // Zero spoilers before solving: ONLY render after checking answers!
+        if (!s.done || !x.part || x.part[0] !== 'H' || !ql.length) return '';
+        const used = new Set();
         const rItems = [];
-        const fItems = [];
         ql.forEach((q, i) => {
           const a = String(ans(x, s.v, i) || '').toLowerCase();
+          if (a !== 'r' && a !== 'richtig') return;
           const num = qNum(x, i);
-          const prompt = String(q.prompt || '').trim();
-          const ar = String(q.ar || '').trim();
-          const anchor = hvShortAnchor(prompt, 8);
-          const rec = { num, prompt, ar, anchor };
-          if (a === 'r' || a === 'richtig') rItems.push(rec);
-          else if (a === 'f' || a === 'falsch') fItems.push(rec);
+          const kw = hvExtractKeyword(q.prompt || '', used, rItems.length === 0);
+          rItems.push({ num, kw });
         });
-        if (!rItems.length && !fItems.length) return '';
-        const storyDe = rItems.length
-          ? rItems.map((it) => `<b>(${it.num})</b> ${hvHighlightQuals(esc(it.prompt))}`).join(' <span style="color:var(--acc);font-weight:800;">→</span> ')
-          : '<span class="mut">لا توجد عبارات صحيحة (Richtig) في هذا النموذج.</span>';
-        const storyAr = rItems.filter((it) => it.ar).map((it) => `<b>(${it.num})</b> ${esc(it.ar)}`).join(' — ');
-        return `<div class="hv-mnem-wrap">
-          <button type="button" class="hv-mnem-toggle ${isOpen ? 'on' : ''}" data-a="toggleHvMnem" data-k="${esc(mKey)}" aria-expanded="${isOpen}">
-            <span>🧠 طريقة للحفظ (القصة + الأفخاخ)</span>
-            <span class="badge ${isOpen ? 'acc' : ''}">${isOpen ? 'إخفاء ▲' : `R: ${rItems.length} · F: ${fItems.length} ▼`}</span>
-          </button>
-          ${isOpen ? `<div class="hv-mnem-panel">
-            <div class="hv-mnem-sec is-r">
-              <div class="hv-mnem-hdr">
-                <span>✅ القصة الأساسية — العبارات الصحيحة (Richtig)</span>
-                <span class="badge ok">${rItems.length}</span>
-              </div>
-              <div class="hv-mnem-story">${storyDe}</div>
-              ${storyAr ? `<div class="hv-mnem-ar"><b>الملخص:</b> ${storyAr}</div>` : ''}
-              ${rItems.length ? `<div class="hv-mnem-maps">${rItems.map((it) => `<span class="hv-map-chip"><b>السؤال ${it.num} ←</b> ${hvHighlightQuals(esc(it.anchor))}</span>`).join('')}</div>` : ''}
-            </div>
-            <div class="hv-mnem-sec is-f">
-              <div class="hv-mnem-hdr">
-                <span>⚠️ الأفخاخ — العبارات الخاطئة (Falsch)</span>
-                <span class="badge no">${fItems.length}</span>
-              </div>
-              ${fItems.length ? `<div class="hv-trap-list">
-                ${fItems.map((it) => `<div class="hv-trap-item">
-                  <span class="badge no">سؤال ${it.num}</span>
-                  <span class="hv-trap-de">${hvHighlightQuals(esc(it.anchor))}</span>
-                  ${it.ar ? `<span class="mut" style="font-size:12px;">(${esc(it.ar)})</span>` : ''}
-                </div>`).join('')}
-              </div>` : '<span class="mut" style="font-size:12.5px;">لا توجد عبارات خاطئة (Falsch) في هذا النموذج.</span>'}
-            </div>
-          </div>` : ''}
-        </div>`;
+        if (!rItems.length) return '';
+        const eqHtml = rItems
+          .map((it) => `<span class="hv-eq-pill">${esc(it.kw)}</span>`)
+          .join('<span class="hv-eq-op">+</span>') + '<span class="hv-eq-op">=</span>';
+        const chainDe = rItems.map((it) => `<mark>${esc(it.kw)}</mark>`).join(' → ');
+        const topicName = String(x.name || '').trim();
+        const gistAr = topicName
+          ? `فكرة «${topicName}»: تذكّر ${rItems.length} كلمات مفتاحية للإجابات الصحيحة.`
+          : `تذكّر ${rItems.length} كلمات مفتاحية للإجابات الصحيحة بالترتيب.`;
+        return `<section class="hv-mnem-card" aria-label="Mnemonic طريقة للحفظ">
+          <h3 class="hv-mnem-title">Mnemonic (طريقة للحفظ)</h3>
+          <div class="hv-eq-row">${eqHtml}</div>
+          <div class="hv-mem-box">${chainDe}</div>
+          <p class="hv-mem-gist">${esc(gistAr)}</p>
+          <div class="hv-map-grid">
+            ${rItems
+              .map(
+                (it) => `<div class="hv-map-card">
+                  <span class="hv-map-word">← ${esc(it.kw)}</span>
+                  <span class="hv-map-q">السؤال ${esc(String(it.num))}</span>
+                </div>`,
+              )
+              .join('')}
+          </div>
+        </section>`;
       }
 
       function qCol(b) {
