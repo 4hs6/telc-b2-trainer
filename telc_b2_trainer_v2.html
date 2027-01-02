@@ -4095,6 +4095,35 @@
         box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
       }
       @media (max-width: 640px) {
+        .q-card-head {
+          flex-direction: column;
+          align-items: stretch !important;
+          gap: 8px;
+        }
+        .q-card-head .de {
+          width: 100%;
+          flex: none !important;
+        }
+        .q-card-head > button {
+          align-self: flex-start;
+        }
+        body.is-exam .bar-row {
+          flex-wrap: wrap !important;
+          overflow-x: visible !important;
+          gap: 6px !important;
+        }
+        body.is-exam .bar-row .bar-grp {
+          flex-wrap: wrap !important;
+          width: 100%;
+          gap: 6px !important;
+        }
+        body.is-exam .bar-row select[data-jump] {
+          flex: 1;
+          min-width: 140px;
+          max-width: 100% !important;
+        }
+      }
+      @media (max-width: 640px) {
         .sync-badge .sync-lbl {
           display: none;
         }
@@ -29543,7 +29572,7 @@
               return `<div class="box ${i == act ? 'act' : ''}" data-a="act" data-i="${i}">` +
               (isSB(x)
                 ? `<div class="row between tight" style="margin-bottom:6px;"><div class="row tight"><b>الفراغ ${qNum(x, i)}</b>${x.part === 'SB1' ? `<button type="button" class="gram-btn" data-a="openGrammar" data-i="${i}" title="مقارنة قواعد اختيارات السؤال ${qNum(x, i)}">📖 القواعد</button>` : ''}</div>${s.a[i] ? `<span class="badge acc">${esc(s.a[i])}</span>` : ''}</div>${ctl(b, i, 'pick')}`
-                : `<div class="row between tight" style="margin-bottom:6px;"><div class="de" style="font-weight:600;flex:1;">${isHV ? `${qNum(x, i)}. ` : ''}${esc(q.prompt || qNum(x, i))}</div>${isHV && q.ar && !autoAr ? `<button type="button" class="sm ghost" data-a="toggleAr" data-i="${i}">${arOpen[arKey] ? 'إخفاء الترجمة' : 'إظهار الترجمة'}</button>` : ''}</div>` +
+                : `<div class="row between tight q-card-head" style="margin-bottom:6px;"><div class="de" style="font-weight:600;flex:1;">${isHV ? `${qNum(x, i)}. ` : ''}${esc(q.prompt || qNum(x, i))}</div>${isHV && q.ar && !autoAr ? `<button type="button" class="sm ghost" data-a="toggleAr" data-i="${i}">${arOpen[arKey] ? 'إخفاء الترجمة' : 'إظهار الترجمة'}</button>` : ''}</div>` +
                   (showAr ? `<div class="hv-ar" dir="rtl">${esc(q.ar)}</div>` : '') +
                   opts(x, s.v, i)
                     .map(
@@ -29591,7 +29620,7 @@
         return `<div class="exam-shell">
           <div class="bar"><div class="bar-rows">
             <div class="bar-row" style="justify-content:space-between;gap:8px;">
-              <div class="row tight" style="flex-wrap:nowrap;gap:6px;min-width:0;">
+              <div class="row tight bar-grp" style="flex-wrap:nowrap;gap:6px;min-width:0;">
                 <button type="button" class="sm" data-a="view" data-v="bank" title="العودة للمكتبة">← المكتبة</button>
                 <span class="badge acc">${esc(x.part)} #${n + 1}${pg ? ` · ص${esc(pg)}` : ''}</span>
                 <select data-jump aria-label="اختر نموذجاً" style="max-width:15rem;padding:4px 8px;font-size:12.5px;">${list.map((id, k) => {
@@ -29600,7 +29629,7 @@
                 }).join('')}</select>
                 ${x.variants?.length > 1 ? x.variants.map((o, k) => `<button type="button" class="sm ${k == s.v ? 'on' : ''}" data-a="var" data-i="${k}">${esc(o.label)}</button>`).join('') : ''}
               </div>
-              <div class="row tight" style="flex-wrap:nowrap;gap:6px;flex:none;">
+              <div class="row tight bar-grp" style="flex-wrap:nowrap;gap:6px;flex:none;">
                 <span class="mode-sw" role="group" aria-label="وضع الحل"><button type="button" class="${studyMode === 'practice' ? 'on' : ''}" data-a="mode" data-m="practice" title="عرض التصحيح فوراً بعد كل إجابة">تدريب</button><button type="button" class="${studyMode === 'exam' ? 'on' : ''}" data-a="mode" data-m="exam" title="إخفاء التصحيح حتى الضغط على صحّح">امتحان</button></span>
                 ${['LV1', 'LV2', 'LV3'].includes(x.part) ? `<button type="button" class="sm ${hlMode ? 'on' : ''}" data-a="hlmode" title="تفعيل قلم التظليل">🖍️</button>${P.hl[b.id + '#' + s.v]?.length ? `<button type="button" class="sm ghost" data-a="clearhl" title="مسح التظليل">✕</button>` : ''}` : ''}
                 ${!timer ? `<span id="stimer" class="sec-timer ${secLeft <= 120 ? (secLeft === 0 ? 'is-zero' : 'is-warn') : ''}">${fmtSec(secLeft)}</span><button type="button" class="sm ${secRunning ? 'on' : ''}" data-a="sectoggle" title="تشغيل/إيقاف المؤقت">${secRunning ? '⏸' : '⏱'}</button><button type="button" class="sm ghost" data-a="secreset" title="إعادة ضبط المؤقت">↺</button>` : `<bdi id="t" class="sec-timer">${clock()}</bdi>`}
@@ -31758,10 +31787,16 @@ ${rules}
 
       function draw(top) {
         const keep = {};
-        if (!top)
+        let keepSplit = 0;
+        let keepWinY = 0;
+        if (!top) {
+          keepWinY = window.scrollY || document.documentElement?.scrollTop || 0;
+          const spEl = document.querySelector('.split');
+          if (spEl) keepSplit = spEl.scrollTop || 0;
           document
             .querySelectorAll('[data-s],.page')
             .forEach((e) => (keep[e.dataset.s || 'p'] = e.scrollTop));
+        }
         $('nav').innerHTML =
           [
             ['bank', 'النماذج'],
@@ -31803,6 +31838,13 @@ ${rules}
         document
           .querySelectorAll('[data-s],.page')
           .forEach((e) => (e.scrollTop = keep[e.dataset.s || 'p'] || 0));
+        if (!top) {
+          const spEl = document.querySelector('.split');
+          if (spEl && keepSplit) spEl.scrollTop = keepSplit;
+          if (keepWinY && typeof window.scrollTo === 'function') {
+            try { window.scrollTo(0, keepWinY); } catch (_) {}
+          }
+        }
       }
 
       const clock = () =>
