@@ -4165,7 +4165,7 @@
         align-items: start;
         gap: 16px;
       }
-      @media (max-width: 1020px) {
+      @media (max-width: 899px) {
         .sch-layout {
           grid-template-columns: minmax(0, 1fr);
         }
@@ -4176,9 +4176,62 @@
         align-items: start;
         gap: 14px;
       }
-      @media (max-width: 960px) {
+      @media (max-width: 899px) {
         .sch-work-grid {
           grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (min-width: 900px) {
+        .sch-layout {
+          height: calc(100vh - 205px);
+          min-height: 460px;
+          align-items: stretch;
+          overflow: hidden;
+        }
+        .sch-layout > .sp-sidebar {
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+          max-height: 100%;
+          min-height: 0;
+          overflow: hidden;
+        }
+        .sch-layout .sp-topic-list {
+          flex: 1 1 auto;
+          min-height: 0;
+          max-height: none;
+          overflow-y: auto;
+        }
+        .sch-work-grid {
+          height: 100%;
+          max-height: 100%;
+          min-height: 0;
+          align-items: stretch;
+          overflow: hidden;
+        }
+        .sch-col-task {
+          height: 100%;
+          max-height: 100%;
+          min-height: 0;
+          overflow-y: auto;
+          padding-inline-end: 4px;
+        }
+        .sch-col-task .sch-card:last-child {
+          margin-bottom: 4px;
+        }
+        .sch-col-draft {
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+          max-height: 100%;
+          min-height: 0;
+          overflow-y: auto;
+          margin-bottom: 0;
+        }
+        .sch-col-draft .sch-editor {
+          flex: 1 1 auto;
+          min-height: 220px;
+          resize: none;
         }
       }
       .sch-card {
@@ -32428,10 +32481,38 @@ ${rules}
           return {};
         }
       })();
-      function saveSchDrafts() {
+      let schSyncTimer = 0;
+      let schSyncPending = false;
+      function flushSchSync() {
+        if (schSyncTimer) {
+          clearTimeout(schSyncTimer);
+          schSyncTimer = 0;
+        }
+        if (schSyncPending) {
+          schSyncPending = false;
+          try {
+            if (typeof syncSchedulePush === 'function') syncSchedulePush();
+          } catch (_) {}
+        }
+      }
+      function saveSchDrafts(debounceMs = 0) {
         try {
           localStorage.setItem(SCHREIBEN_KEY, JSON.stringify(schDrafts));
         } catch (_) {}
+        if (debounceMs > 0) {
+          schSyncPending = true;
+          if (schSyncTimer) clearTimeout(schSyncTimer);
+          schSyncTimer = setTimeout(() => {
+            schSyncTimer = 0;
+            flushSchSync();
+          }, debounceMs);
+          return;
+        }
+        if (schSyncTimer) {
+          clearTimeout(schSyncTimer);
+          schSyncTimer = 0;
+        }
+        schSyncPending = false;
         try {
           if (typeof syncSchedulePush === 'function') syncSchedulePush();
         } catch (_) {}
@@ -32622,7 +32703,7 @@ ${rules}
             </aside>
 
             <section class="sch-work-grid">
-              <div>
+              <div class="sch-col-task">
                 <div class="sch-card is-anz">
                   <div class="row between tight" style="margin-bottom:8px;flex-wrap:wrap;">
                     <strong style="font-family:var(--font-de);direction:ltr;">${curT.num}. ${esc(curT.title)}</strong>
@@ -32650,7 +32731,7 @@ ${rules}
                 </div>
               </div>
 
-              <div class="sch-card">
+              <div class="sch-card sch-col-draft">
                 <div class="row between tight" style="flex-wrap:wrap;gap:8px;margin-bottom:6px;">
                   <strong>مسودتك (E-Mail)</strong>
                   <div class="row tight">
@@ -32922,6 +33003,7 @@ ${rules}
           if (fn) fn();
         },
         view: (d) => {
+          flushSchSync();
           ttsStop(true);
           vcClosePopover();
           if (view === 'add' && $('raw')) draftRaw = $('raw').value;
@@ -33451,6 +33533,7 @@ ${rules}
         },
         schSelect: (d) => {
           if (!d.id) return;
+          flushSchSync();
           schCurId = d.id;
           draw(true);
         },
@@ -33997,7 +34080,7 @@ ${rules}
           const d = schGetDraft(id);
           d.text = e.target.value;
           d.updatedAt = Date.now();
-          saveSchDrafts();
+          saveSchDrafts(5000);
           schUpdateLiveStats(d.text);
           const clrBtn = document.querySelector('[data-a="schClear"]');
           if (clrBtn) clrBtn.disabled = !d.text;
@@ -34030,6 +34113,12 @@ ${rules}
               ni.setSelectionRange(pos, pos);
             } catch (_) {}
           }
+        }
+      });
+
+      document.addEventListener('focusout', (e) => {
+        if (e.target && e.target.dataset && 'scheditor' in e.target.dataset) {
+          flushSchSync();
         }
       });
 
