@@ -32684,10 +32684,33 @@ ${rules}
           .replace(/\s+/g, ' ')
           .trim();
       }
+      function schSplitCsvLine(line) {
+        const cells = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === ',' && !inQuotes) {
+            cells.push(cur);
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        cells.push(cur);
+        return cells;
+      }
       function schParseBulkErrors(raw) {
         const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n');
         const out = [];
-        const headerRe = /^(?:الغلطة|الخطأ|الأخطاء|المكتوب|wrong|fehler|original|error|mistake|التصحيح|الصح|right|korrektur|correction|ملاحظة|ملاحظات|القاعدة|قاعدة|note|notes|rule)$/i;
+        const headerRe = /^(?:الغلطة|الخطأ|الأخطاء|المكتوب|wrong|fehler|original|error|mistake|التصحيح|الصح|right|korrektur|correction|ملاحظة|ملاحظات|القاعدة|قاعدة|note|notes|rule|regel(?:\s*\/\s*grund)?|grund)$/i;
         for (const rawLine of lines) {
           const line = rawLine.trim();
           if (!line) continue;
@@ -32722,6 +32745,18 @@ ${rules}
             const right = schCleanErrText(rest);
             if (!wrong && !right) continue;
             out.push({ wrong, right, note });
+            continue;
+          }
+          // 3) CSV-separated line: Fehler,Korrektur,Regel/Grund (supports quoted fields with commas)
+          if (line.includes(',')) {
+            const cells = schSplitCsvLine(line).map((c) => schCleanErrText(c));
+            if (cells.length < 2) continue;
+            const c0 = cells[0];
+            const c1 = cells[1];
+            const note = cells.slice(2).filter(Boolean).join(', ');
+            if (!c0 && !c1) continue;
+            if (headerRe.test(c0) && (!c1 || headerRe.test(c1))) continue;
+            out.push({ wrong: c0, right: c1, note });
           }
         }
         return out;
@@ -33134,7 +33169,7 @@ ${rules}
                     <div id="sch-err-bulk-body" ${schErrBulkOpen ? '' : 'hidden'}>
                       <textarea id="sch-err-bulk-inp" class="sch-err-bulk-ta" placeholder="| الغلطة | الصح | ملاحظة |&#10;| :--- | :--- | :--- |&#10;| ich bin gegangen | ich habe ... | ... |&#10;أو: wrong -> right | note"></textarea>
                       <div class="row between tight" style="margin-top:7px;">
-                        <small class="mut">يدعم جداول Markdown أو سطور الأسهم (→ / -> / ←)</small>
+                        <small class="mut">يدعم جداول Markdown أو CSV أو سطور الأسهم (→ / -> / ←)</small>
                         <button type="button" class="sm main" data-a="schErrImport">استيراد الكل</button>
                       </div>
                     </div>
